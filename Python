@@ -2317,3 +2317,301 @@ replace()	Replaces content in the file (used with strings)
 find()	Finds substring position (useful after reading file)
 Conclusion
 This guide should help you get comfortable with working on file I/O operations in Python! You’ve learned how to read and write files, manage the file pointer, manipulate file content, and more. If you need to refresh your memory, you can refer to this consolidated list of functions.
+
+
+
+Django-Information 
+MOST IMPORTANT THING TO REMEMBER IN DJANGO CLASS BASED VIEW IS IF U WANT TO KNOW ABOUT ALL THE FUNCTIONS OF CBV USE CCBV OR THIS LINK https://ccbv.co.uk
+🧾 Django ORM Lookup Cheat Sheet
+🔍 Basic Lookups
+Lookup	Meaning	Example
+exact	Exact match (case-sensitive)	name__exact="Alice"
+iexact	Exact match (case-insensitive)	name__iexact="alice"
+contains	Substring match (case-sensitive)	title__contains="war"
+icontains	Substring match (case-insensitive)	title__icontains="War"
+startswith	Starts with (case-sensitive)	title__startswith="The"
+istartswith	Starts with (case-insensitive)	title__istartswith="the"
+endswith	Ends with (case-sensitive)	title__endswith="End"
+iendswith	Ends with (case-insensitive)	title__iendswith="end"
+
+🔢 Comparison Lookups
+Lookup	Meaning	Example
+gt	Greater than	price__gt=100
+gte	Greater than or equal to	price__gte=100
+lt	Less than	price__lt=50
+lte	Less than or equal to	price__lte=50
+range	Between two values	price__range=(50,100)
+
+✅ Boolean & Null Lookups
+Lookup	Meaning	Example
+isnull	Checks for NULL (True/False)	author__isnull=True
+in	Checks if in a list	category__in=["Book", "DVD"]
+
+🔁 Date & Time Lookups
+Lookup	Meaning	Example
+year, month, day	Filters by part of date	created__year=2024
+date	Filters by full date	created__date="2024-05-01"
+week_day	Filters by weekday (1=Sunday, 7=Saturday)	created__week_day=1
+
+🔄 Q Objects for Complex Queries
+Q allows combining filters with OR, AND, and NOT logic.
+
+✅ Example: OR condition
+python
+Copy
+Edit
+from django.db.models import Q
+
+Book.objects.filter(Q(title__icontains="war") | Q(title__icontains="peace"))
+✅ Example: AND condition (usually default)
+python
+Copy
+Edit
+Book.objects.filter(Q(author__name="John") & Q(price__lte=100))
+✅ Example: NOT condition
+python
+Copy
+Edit
+Book.objects.filter(~Q(title__icontains="draft"))
+
+Django class based view 
+📄 What is a TemplateView in Django CBVs?
+✅ TemplateView is a Class-Based View (CBV) that:
+Renders a template
+
+Doesn't require any complex logic (like forms or model queries)
+
+It’s the simplest CBV, ideal for static pages or basic context rendering.
+
+🧠 Think of it as the CBV version of this:
+python
+Copy
+Edit
+# Function-based view (FBV)
+from django.shortcuts import render
+
+def about(request):
+    return render(request, "about.html")
+Same thing in CBV:
+
+python
+Copy
+Edit
+# Class-based view (CBV)
+from django.views.generic import TemplateView
+
+class AboutView(TemplateView):
+    template_name = "about.html"
+Then in urls.py:
+
+python
+Copy
+Edit
+from django.urls import path
+from .views import AboutView
+
+urlpatterns = [
+    path("about/", AboutView.as_view(), name="about"),
+] u can also use extra_context = pass . To pass extra data to it
+
+
+🔐 What is LoginRequiredMixin?
+LoginRequiredMixin is a Django mixin that restricts access to a class-based view (CBV) — only logged-in users can access the view.
+
+If a user is not authenticated, they get redirected to the login page.
+
+✅ How to Use It
+You import it from django.contrib.auth.mixins and add it as the first base class of your CBV:
+
+python
+Copy
+Edit
+from django.contrib.auth.mixins import LoginRequiredMixin
+from django.views.generic import TemplateView
+
+class DashboardView(LoginRequiredMixin, TemplateView):
+    template_name = "dashboard.html"
+📝 Important: LoginRequiredMixin must go before other base classes like TemplateView.
+
+🔁 What Happens If User Isn’t Logged In?
+They get redirected to the URL defined by LOGIN_URL in settings.py.
+
+python
+Copy
+Edit
+# settings.py
+LOGIN_URL = "/accounts/login/"
+You can customize the redirect by setting login_url in the view:
+
+python
+Copy
+Edit
+class DashboardView(LoginRequiredMixin, TemplateView):
+    login_url = "/custom-login/"
+    template_name = "dashboard.html"
+✅ Also Works with Other CBVs
+python
+Copy
+Edit
+class NoteListView(LoginRequiredMixin, ListView):
+    model = Note
+    template_name = "notes/list.html"
+📋 ListView: Display a List of Objects
+✅ What It Does:
+Automatically queries a model
+
+Renders a list of objects in a template
+
+Great for showing lists like blog posts, notes, products, etc.
+
+🧱 Example:
+python
+Copy
+Edit
+from django.views.generic import ListView
+from .models import Note
+
+class NoteListView(ListView):
+    model = Note
+    template_name = "notes/note_list.html"
+    context_object_name = "notes"
+🧠 What This Does:
+Uses Note.objects.all() automatically
+
+Renders it in note_list.html
+
+Passes a context variable notes (customized via context_object_name)
+
+🔎 URL and Template
+URL:
+python
+Copy
+Edit
+path("notes/", NoteListView.as_view(), name="note-list")
+Template (note_list.html):
+html
+Copy
+Edit
+<h2>Your Notes</h2>
+<ul>
+  {% for note in notes %}
+    <li>{{ note.title }}</li>
+  {% endfor %}
+</ul>
+🔍 DetailView: Display a Single Object
+✅ What It Does:
+Fetches a single object by primary key (pk) or slug
+
+Displays it in a template
+
+Great for viewing one note, one product, one blog post, etc.
+
+🧱 Example:
+python
+Copy
+Edit
+from django.views.generic import DetailView
+from .models import Note
+
+class NoteDetailView(DetailView):
+    model = Note
+    template_name = "notes/note_detail.html"
+    context_object_name = "note"
+🧠 What This Does:
+Uses Note.objects.get(pk=...) based on URL
+
+Passes the object as note to the template
+
+🔎 URL and Template
+URL:
+python
+Copy
+Edit
+path("notes/<int:pk>/", NoteDetailView.as_view(), name="note-detail")
+Template (note_detail.html):
+html
+Copy
+Edit
+<h2>{{ note.title }}</h2>
+<p>{{ note.content }}</p>
+🔁 Summary
+View Type	Purpose	Auto Query	URL Param Needed	Context Name
+ListView	Show all objects (a list)	Model.objects.all()	❌ No	object_list or custom
+DetailView	Show one object (by ID/slug)	Model.objects.get(pk=...)	✅ Yes (pk)	object or custom
+If u use Detail view u have no need to make a error handling page because detail view do that for us 
+
+🆕 What is CreateView?
+CreateView is a generic class-based view that:
+
+Renders a form for creating a new object.
+
+Handles form validation and saving the object.
+
+Redirects on success (by default to .get_absolute_url() or a custom URL).
+
+🧱 Basic Example
+Let’s say you have this model:
+
+python
+Copy
+Edit
+# models.py
+from django.db import models
+
+class Note(models.Model):
+    title = models.CharField(max_length=100)
+    content = models.TextField()
+Here’s how to create a CreateView for it:
+
+python
+Copy
+Edit
+# views.py
+from django.views.generic.edit import CreateView
+from .models import Note
+
+class NoteCreateView(CreateView):
+    model = Note
+    fields = ['title', 'content']
+    template_name = "notes/note_form.html"
+    success_url = "/notes/"  # Redirect after successful creation
+🔄 What’s Happening Here?
+model – tells Django what model the view is for.
+
+fields – defines which model fields to include in the form.
+
+template_name – where to render the form (default: note_form.html)
+
+success_url – where to redirect after successful form submission.
+
+🔎 URL and Template
+URL Pattern:
+python
+Copy
+Edit
+# urls.py
+from django.urls import path
+from .views import NoteCreateView
+
+urlpatterns = [
+    path("notes/create/", NoteCreateView.as_view(), name="note-create"),
+]
+Template (note_form.html):
+html
+Copy
+Edit
+<h2>Create a New Note</h2>
+<form method="post">
+  {% csrf_token %}
+  {{ form.as_p }}
+  <button type="submit">Save</button>
+</form>
+
+
+Some extra information about django forms 
+If you are using form and i model the field is text and u want to change its name for frontend you can use labels = {text:'Write your thoughts'}
+and u can also use widgets = {
+ 'Name of field':forms.TextInput(attrs={
+    'class' :"class name "
+ })
+}
