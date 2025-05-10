@@ -1,0 +1,144 @@
+🧠 if / elif / else in Python — Complete Guide
+🔹 What is an if statement?
+An if statement evaluates a condition (expression) and executes code only if the condition is True.
+
+📌 Syntax:
+python
+Copy
+Edit
+if condition:
+    # block of code
+elif another_condition:
+    # block of code
+else:
+    # block of code
+Indentation is mandatory in Python (typically 4 spaces).
+
+✅ Basic Example
+python
+Copy
+Edit
+x = 10
+
+if x > 0:
+    print("Positive")
+elif x == 0:
+    print("Zero")
+else:
+    print("Negative")
+Output:
+mathematica
+Copy
+Edit
+Positive
+🧠 How Conditions Work
+Conditions are expressions that evaluate to either True or False. These can use:
+
+🔸 Comparison operators:
+Operator	Meaning
+==	Equal to
+!=	Not equal to
+<	Less than
+>	Greater than
+<=	Less than or equal
+>=	Greater than or equal
+
+python
+Copy
+Edit
+x = 5
+print(x == 5)    # True
+print(x < 10)    # True
+🔸 Logical operators:
+Used to combine multiple conditions:
+
+Operator	Description	Example
+and	All conditions must be True	x > 0 and x < 10
+or	At least one must be True	x < 0 or x > 100
+not	Negates the condition	not x > 5
+
+python
+Copy
+Edit
+x = 7
+if x > 0 and x < 10:
+    print("x is between 1 and 9")
+🧪 Truthy and Falsy Values in Conditions
+Python treats some values as False in conditions:
+
+Value	Boolean
+0, 0.0	False
+None	False
+"" (empty string)	False
+[], {}, () (empty collections)	False
+Anything else	True
+
+python
+Copy
+Edit
+if []:
+    print("This won't print")
+
+if [1]:
+    print("This will print")
+🔄 Nested if Statements
+You can nest if inside another if.
+
+python
+Copy
+Edit
+x = 5
+if x > 0:
+    if x < 10:
+        print("x is between 1 and 9")
+🧩 One-liner if (Ternary Expression)
+python
+Copy
+Edit
+x = 10
+result = "Even" if x % 2 == 0 else "Odd"
+print(result)
+✅ Real-World Example: Login Check
+python
+Copy
+Edit
+username = "admin"
+password = "1234"
+
+if username == "admin" and password == "1234":
+    print("Access Granted")
+else:
+    print("Access Denied")
+🔄 Chained Comparisons (Pythonic!)
+Python allows chained comparisons:
+
+python
+Copy
+Edit
+x = 7
+if 5 < x < 10:
+    print("x is between 5 and 10")
+Equivalent to:
+
+python
+Copy
+Edit
+if x > 5 and x < 10:
+⚠️ Common Mistakes
+Indentation errors:
+
+python
+Copy
+Edit
+if True:
+print("Hi")  # ❌ IndentationError
+Assignment in condition instead of comparison:
+
+python
+Copy
+Edit
+# ❌ x = 5 inside if is invalid
+if x = 5:   # ❌
+    pass
+Using and instead of & and vice versa in logic vs bitwise operations.
+
