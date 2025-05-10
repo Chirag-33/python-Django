@@ -1,0 +1,117 @@
+🔸 What is a Set?
+A Set is a built-in data structure in Python (and available in other languages too) that:
+
+Stores unordered, unique elements (no duplicates).
+
+Is mutable (you can add/remove elements).
+
+Provides fast membership tests (e.g., x in set is O(1) on average).
+
+✅ Basic Operations in Python
+🔹 Creating a Set
+python
+Copy
+Edit
+my_set = {1, 2, 3, 4}
+empty_set = set()  # Not {} – that's a dictionary!
+🔹 Add Elements
+python
+Copy
+Edit
+my_set.add(5)
+print(my_set)  # {1, 2, 3, 4, 5}
+🔹 Remove Elements
+python
+Copy
+Edit
+my_set.remove(3)     # Raises error if not found
+my_set.discard(10)   # No error if not found
+🔹 Membership Test
+python
+Copy
+Edit
+print(2 in my_set)   # True
+print(10 in my_set)  # False
+🔄 Set Operations
+Let’s use two sets for demonstration:
+
+python
+Copy
+Edit
+A = {1, 2, 3}
+B = {3, 4, 5}
+🔸 Union (A ∪ B) – All elements from both
+python
+Copy
+Edit
+print(A | B)         # {1, 2, 3, 4, 5}
+🔸 Intersection (A ∩ B) – Common elements
+python
+Copy
+Edit
+print(A & B)         # {3}
+🔸 Difference (A - B) – Elements in A not in B
+python
+Copy
+Edit
+print(A - B)         # {1, 2}
+🔸 Symmetric Difference (A Δ B) – Elements in either but not both
+python
+Copy
+Edit
+print(A ^ B)         # {1, 2, 4, 5}
+
+
+All set methods 
+✅ Creation & Conversion
+Method	Description
+set(iterable)	Create a set from any iterable
+frozenset(iterable)	Immutable version of a set
+
+🔧 Adding & Removing Elements
+Method	Description
+add(elem)	Adds an element to the set
+remove(elem)	Removes an element; raises error if not found
+discard(elem)	Removes an element; does not raise error if absent
+pop()	Removes and returns an arbitrary element
+clear()	Removes all elements from the set
+
+🔁 Set Operations
+These can be done via methods or operators:
+
+Operation	Method	Operator
+Union	set1.union(set2)	`set1
+Intersection	set1.intersection(set2)	set1 & set2
+Difference	set1.difference(set2)	set1 - set2
+Symmetric Difference	set1.symmetric_difference(set2)	set1 ^ set2
+
+🧪 In-Place Versions (Modify the Set)
+Method	Description
+update(other_set)	Union update (`set
+intersection_update(other_set)	Intersection update (set &= other_set)
+difference_update(other_set)	Difference update (set -= other_set)
+symmetric_difference_update(other_set)	Symmetric difference update (set ^= other_set)
+
+🔍 Set Comparisons
+Method	Description
+issubset(other_set)	Checks if current set is a subset of another
+issuperset(other_set)	Checks if current set is a superset of another
+isdisjoint(other_set)	Checks if sets have no elements in common
+
+📋 Other Useful Functions
+Function	Description
+len(set)	Number of elements
+in	Membership test (x in set)
+sorted(set)	Returns a sorted list from set
+
+🧪 Example of Multiple Methods Together
+python
+Copy
+Edit
+a = {1, 2, 3, 4}
+b = {3, 4, 5, 6}
+
+print(a.union(b))                   # {1, 2, 3, 4, 5, 6}
+print(a.intersection(b))           # {3, 4}
+print(a.difference(b))             # {1, 2}
+print(a.symmetric_difference(b))   # {1, 2, 5, 6}
