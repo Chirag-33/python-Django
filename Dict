@@ -1,0 +1,135 @@
+🔹 What is a Dictionary?
+A dictionary in Python is an unordered, mutable, indexed collection of key-value pairs.
+
+python
+Copy
+Edit
+student = {
+    "name": "Alice",
+    "age": 21,
+    "courses": ["Math", "CS"]
+}
+🔑 Key Characteristics:
+Feature	Value
+Ordered (3.7+)	✅ Yes (preserves insert order)
+Mutable	✅ Yes
+Indexed	✅ Using keys
+Key types	Must be immutable
+Value types	Anything
+Duplicates	❌ Keys must be unique
+
+📌 Creating a Dictionary
+python
+Copy
+Edit
+# Literal syntax
+d1 = {"name": "John", "age": 25}
+
+# Using dict()
+d2 = dict(name="John", age=25)
+
+# From a list of tuples
+d3 = dict([("name", "John"), ("age", 25)])
+🧩 Accessing & Modifying Values
+python
+Copy
+Edit
+person = {"name": "Alice", "age": 30}
+
+# Access
+print(person["name"])       # Alice
+print(person.get("age"))    # 30
+
+# Modify
+person["age"] = 31
+
+# Add new key-value
+person["city"] = "Delhi"
+get() is safer than [] because it returns None instead of raising an error if the key doesn't exist.
+
+🚫 Avoiding KeyErrors
+python
+Copy
+Edit
+print(person.get("email"))          # None
+print(person.get("email", "N/A"))   # N/A
+🗑️ Removing Items
+python
+Copy
+Edit
+del person["city"]       # Removes 'city'
+age = person.pop("age")  # Removes and returns 'age'
+print(age)               # 31
+🔄 Looping Through a Dictionary
+python
+Copy
+Edit
+for key in person:
+    print(key, person[key])
+
+# or
+for key, value in person.items():
+    print(f"{key} → {value}")
+🧪 Common Dictionary Methods
+Method	Description
+dict.get(key)	Returns value for key or None if not found
+dict.keys()	Returns all keys
+dict.values()	Returns all values
+dict.items()	Returns list of (key, value) pairs
+dict.pop(key)	Removes key and returns its value
+dict.update(other)	Adds/updates key-values from another dict
+dict.clear()	Empties the dictionary
+dict.copy()	Shallow copy
+dict.setdefault(k,v)	Returns key if exists, else sets and returns v
+
+Example:
+python
+Copy
+Edit
+d = {"a": 1, "b": 2}
+d.update({"b": 3, "c": 4})
+print(d)  # {'a': 1, 'b': 3, 'c': 4}
+🧬 Dictionary Copying (Important!)
+Just like with lists:
+
+python
+Copy
+Edit
+a = {"x": [1, 2]}
+b = a.copy()          # Shallow copy
+b["x"].append(3)
+print(a)  # {'x': [1, 2, 3]} ❗
+
+# Deep copy:
+import copy
+c = copy.deepcopy(a)
+c["x"].append(4)
+print(a)  # {'x': [1, 2, 3]}
+print(c)  # {'x': [1, 2, 3, 4]}
+📚 Dictionary Comprehension (Advanced but useful!)
+python
+Copy
+Edit
+squares = {x: x*x for x in range(1, 6)}
+print(squares)  # {1: 1, 2: 4, 3: 9, 4: 16, 5: 25}
+You can also use conditions:
+
+python
+Copy
+Edit
+evens = {x: x*x for x in range(1, 6) if x % 2 == 0}
+✅ Nested Dictionary
+python
+Copy
+Edit
+users = {
+    "user1": {"name": "Alice", "age": 22},
+    "user2": {"name": "Bob", "age": 25},
+}
+print(users["user1"]["name"])  # Alice
+✅ When to Use Dictionaries
+Use Case	Why Dictionary is Best
+Fast key-based access	O(1) lookup
+Storing structured/named data	Key-value pairs
+JSON-like structures	Very similar
+When keys must be unique	Enforced automatically
