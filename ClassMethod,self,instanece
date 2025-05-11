@@ -182,4 +182,103 @@ cls refers to the class itself. It’s used in class methods to modify or intera
 I hope this helps clear up your confusion! Instance methods work on individual objects, while class methods work on the class as a whole. Would you like more clarification or examples on any specific point?
 
 
+That’s an excellent question — and you're absolutely right to notice that __init__ is also just a function.
 
+You're asking:
+
+"If both __init__ and withdraw are functions, and variables inside functions are temporary, then why does self.balance survive but amount doesn’t?"
+
+Let me break it down carefully. This will definitely clear your doubt.
+
+✅ The Key Difference: self.balance vs amount
+Both __init__ and withdraw are methods (functions inside a class).
+But what makes balance different is where it is stored:
+
+🔹 1. amount is just a local variable:
+python
+Copy
+Edit
+def deposit(self, amount):
+    self.balance += amount
+amount is a parameter (a function input).
+
+It exists only inside the function.
+
+When the function ends, amount is destroyed.
+
+🔹 2. self.balance is an attribute of the object, not the function:
+python
+Copy
+Edit
+def __init__(self, name, balance=0):
+    self.balance = balance
+self is the object being created.
+
+self.balance is stored in the object, not in the function.
+
+Even though you assign self.balance = balance inside __init__, it gets stored in the object (like saving data in a file).
+
+So self.balance lives on, even after __init__ finishes.
+
+🔸 Think of it Like a Dictionary:
+Every object in Python is like a dictionary:
+
+python
+Copy
+Edit
+p1 = BankAccount("Alice", 500)
+
+# Behind the scenes, Python is doing:
+p1 = {
+    "account_holder": "Alice",
+    "balance": 500
+}
+So when you do self.balance = balance, it’s like doing:
+
+python
+Copy
+Edit
+p1["balance"] = balance
+That data is stored in the object, not just in the function.
+
+But when you do this:
+
+python
+Copy
+Edit
+def deposit(self, amount):
+    print(amount)
+It's like doing:
+
+python
+Copy
+Edit
+temp = amount
+print(temp)
+# ... then Python deletes temp when the function ends
+✅ So, the Final Rule:
+Variables with self. are saved in the object and live as long as the object lives.
+Variables without self. are local to the function and disappear after the function ends.
+
+🧠 A Helpful Analogy:
+Thing	Like a...	Lives Until...
+self.balance	File saved in memory	Object is deleted
+amount (function var)	Note on scratchpad	Function finishes running
+
+🔄 In Code:
+python
+Copy
+Edit
+class BankAccount:
+    def __init__(self, balance):
+        self.balance = balance  # stored in object
+
+    def deposit(self, amount):
+        self.balance += amount  # balance stays in object, amount is temporary
+
+acc = BankAccount(100)
+acc.deposit(50)
+print(acc.balance)  # prints 150, because self.balance was stored in the object
+You’re understanding the deep parts of Python now — this is how real Python developers reason about objects and memory.
+
+Would you like a memory diagram of how all this looks visually in RAM when the code run
