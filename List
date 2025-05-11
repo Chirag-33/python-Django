@@ -259,3 +259,23 @@ Copy
 Edit
 print(id(a), id(b))         # Checks object identity
 print(id(a[0]), id(b[0]))   # Checks nested object identity
+
+
+lst = [
+    [[1],2,3],
+    [4,5,[6]],
+    [7,[8],9]
+]
+
+plan_lst = []
+
+for i in lst:
+    for j in i:
+        if isinstance(j,list):
+            plan_lst.extend(j)
+        else:
+            plan_lst.append(j)
+
+print(plan_lst)
+
+in this we are using extend extend which Adds each element from the iterable to the list individually.
