@@ -1,0 +1,200 @@
+1. 🔁 Inheritance
+Reusing code by creating new classes from existing ones.
+
+python
+Copy
+Edit
+class BankAccount:
+    def __init__(self, holder, balance=0):
+        self.account_holder = holder
+        self.balance = balance
+
+class CheckingAccount(BankAccount):
+    def __init__(self, holder, balance=0, overdraft_limit=1000):
+        super().__init__(holder, balance)
+        self.overdraft_limit = overdraft_limit
+✅ Use Case: Shared logic in base class, specific logic in child class.
+
+2. 🧲 Encapsulation
+Hiding internal details and protecting data using __private attributes and @property.
+
+python
+Copy
+Edit
+class BankAccount:
+    def __init__(self, holder, balance=0):
+        self.account_holder = holder
+        self.__balance = balance  # private
+
+    @property
+    def balance(self):
+        return self.__balance
+
+    @balance.setter
+    def balance(self, amount):
+        if amount >= 0:
+            self.__balance = amount
+✅ Use Case: Prevent invalid updates or exposing sensitive data directly.
+
+3. 🧠 self and init
+self: Refers to current object (instance). Used to access instance variables and methods.
+
+__init__: The constructor method — runs once when the object is created.
+
+python
+Copy
+Edit
+class Person:
+    def __init__(self, name, age):
+        self.name = name      # belongs to the object
+        self.age = age
+
+p1 = Person("Riya", 22)
+✅ self.name = attached to the object.
+✅ name inside __init__ is just a temporary parameter.
+
+4. 🧰 @classmethod and cls
+@classmethod affects the class itself, not just an instance.
+
+cls refers to the class, like self refers to the object.
+
+python
+Copy
+Edit
+class User:
+    users = []
+
+    def __init__(self, name):
+        self.name = name
+
+    @classmethod
+    def create_anonymous(cls):
+        return cls("Anonymous")
+✅ Use Case: Creating alternate constructors or modifying class-wide data.
+
+5. 🔁 Polymorphism
+Same method name, different behavior in different classes.
+
+python
+Copy
+Edit
+class BankAccount:
+    def withdraw(self, amount):
+        print(f"Withdrawing Rs. {amount}")
+
+class CheckingAccount(BankAccount):
+    def withdraw(self, amount):
+        print(f"Checking account withdrawal: {amount} with overdraft allowed")
+python
+Copy
+Edit
+def process_withdrawal(account):
+    account.withdraw(500)  # Calls appropriate version!
+✅ Use Case: Clean code that doesn’t care about exact object type.
+
+6. 💥 Method Overriding vs Overloading
+Overriding = Subclass replaces a method from the parent class.
+
+Overloading in Python is simulated using:
+
+*args or **kwargs
+
+default values
+
+@singledispatch
+
+python
+Copy
+Edit
+from functools import singledispatchmethod
+
+class Greet:
+    @singledispatchmethod
+    def hello(self, arg):
+        print("Hello!")
+
+    @hello.register
+    def _(self, arg: str):
+        print(f"Hello {arg}")
+7. 🔍 Operator Overloading (Dunder Methods)
+Customize how objects behave with +, str(), ==, etc.
+
+python
+Copy
+Edit
+class Wallet:
+    def __init__(self, amount):
+        self.amount = amount
+
+    def __add__(self, other):
+        return Wallet(self.amount + other.amount)
+
+    def __str__(self):
+        return f"Wallet has Rs. {self.amount}"
+✅ Use Case: Clean, Pythonic behavior for your custom objects.
+
+8. 🧱 Abstraction (Real-Life Use)
+Hiding implementation details and exposing only what’s necessary via interfaces (abstract classes).
+
+python
+Copy
+Edit
+from abc import ABC, abstractmethod
+
+class PaymentGateway(ABC):
+    @abstractmethod
+    def pay(self, amount):
+        pass
+Each child must implement pay():
+
+python
+Copy
+Edit
+class StripeGateway(PaymentGateway):
+    def pay(self, amount):
+        print(f"Paid Rs.{amount} via Stripe")
+✅ Use Case: Support multiple backends (Stripe, PayPal, etc.) with a unified interface.
+
+9. 📦 Real Project Example: Notification System (Abstraction + Polymorphism)
+python
+Copy
+Edit
+from abc import ABC, abstractmethod
+
+class Notifier(ABC):
+    @abstractmethod
+    def send(self, message, recipient):
+        pass
+
+class EmailNotifier(Notifier):
+    def send(self, message, recipient):
+        print(f"EMAIL to {recipient}: {message}")
+
+class SMSNotifier(Notifier):
+    def send(self, message, recipient):
+        print(f"SMS to {recipient}: {message}")
+
+def notify_user(notifier: Notifier, message: str, recipient: str):
+    notifier.send(message, recipient)
+✅ Use Case: Easily extendable for Push, WhatsApp, etc.
+✅ Follows abstraction + polymorphism principles.
+
+🎓 Final Tips
+self = instance-level reference (unique per object)
+
+cls = class-level reference
+
+@property + setter = safe access/modification
+
+Use __dunder__ methods for clean, Pythonic behavior
+
+Use abc for real abstraction in apps
+
+Each object in Python is independent unless using shared class-level data
+
+🛠 You're Now Equipped To:
+Build real-world object-oriented systems
+
+Use encapsulation, abstraction, and polymorphism properly
+
+Extend your knowledge to frameworks like Django, Flask, FastAPI
