@@ -1,0 +1,59 @@
+Yes, definitely — there are more than just the basic ones I listed. Here's a more complete reference for both modules.
+
+📦 shutil – Full List of Useful Functions
+Function	Description
+copy(src, dst)	Copy file content and mode
+copy2(src, dst)	Copy file including metadata (like timestamps)
+copyfile(src, dst)	Copy only the file contents
+copyfileobj(fsrc, fdst)	Copy data between file objects
+copymode(src, dst)	Copy permissions
+copystat(src, dst)	Copy metadata (timestamps, flags)
+copytree(src, dst)	Recursively copy a directory tree
+rmtree(path)	Recursively delete a directory tree
+move(src, dst)	Move or rename a file/folder
+disk_usage(path)	Return total, used, free space
+which(cmd)	Return full path to executable (like Unix which)
+chown(path, uid, gid)	Change ownership (Unix)
+make_archive(base_name, format, root_dir)	Create ZIP/TAR archives
+get_archive_formats()	List supported formats
+unpack_archive(filename)	Extract ZIP/TAR archives
+
+🧱 pathlib – Most Useful Classes and Methods
+Path objects represent filesystem paths in an object-oriented way.
+
+🔤 Path Construction & Info
+python
+Copy
+Edit
+Path.cwd()             # Current directory
+Path.home()            # User's home directory
+p.name                 # File name
+p.stem                 # File name without suffix
+p.suffix               # Extension
+p.parent               # Parent directory
+p.parts                # Tuple of path components
+📂 File System Methods
+python
+Copy
+Edit
+p.exists()             # Does path exist?
+p.is_file()            # Is it a file?
+p.is_dir()             # Is it a directory?
+p.mkdir()              # Create directory
+p.unlink()             # Delete file
+p.rename("new_name")   # Rename or move
+p.rmdir()              # Remove directory
+📃 Reading/Writing Files
+python
+Copy
+Edit
+p.read_text()          # Read file content
+p.write_text("text")   # Write text to file
+p.read_bytes()         # Read binary content
+p.write_bytes(b"abc")  # Write binary data
+🔍 Searching
+python
+Copy
+Edit
+p.glob("*.txt")        # Match files
+p.rglob("**/*.py")     # Recursive match
