@@ -1,0 +1,105 @@
+Sure! Function caching in Python is a technique used to store the results of expensive function calls so that when the function is called with the same arguments again, the cached result is returned immediately instead of re-executing the function. This can significantly improve performance, especially for functions that are called repeatedly with the same inputs.
+
+🔹 Why Use Function Caching?
+Speed: Avoids re-calculating results for the same inputs.
+
+Efficiency: Saves resources by not repeating expensive computations.
+
+🔹 How Function Caching Works in Python
+Python provides a built-in decorator called functools.lru_cache that helps implement caching automatically.
+
+What is LRU (Least Recently Used) Cache?
+LRU Cache stores a fixed number of results.
+
+Once the cache is full, the least recently used items are discarded to make room for new ones.
+
+🔹 Example of Caching with functools.lru_cache
+Import the Decorator:
+
+python
+Copy
+Edit
+from functools import lru_cache
+Applying the Cache:
+You can apply @lru_cache as a decorator on a function that you want to cache results for.
+
+Example 1: Simple Fibonacci Function
+Fibonacci is a classic example for caching, as it has overlapping subproblems (i.e., same calculations repeatedly).
+
+python
+Copy
+Edit
+from functools import lru_cache
+
+@lru_cache(maxsize=128)  # Cache up to 128 results
+def fibonacci(n):
+    if n <= 1:
+        return n
+    return fibonacci(n - 1) + fibonacci(n - 2)
+
+print(fibonacci(10))  # First time calculation
+print(fibonacci(10))  # Cached result
+On the first call to fibonacci(10), the function calculates the result.
+
+On the second call, the result is returned from the cache, which is much faster.
+
+🔹 How It Works:
+@lru_cache caches the result of fibonacci(n) based on the arguments.
+
+maxsize=128 is the maximum number of results the cache can hold. If the cache exceeds this size, the least recently used (LRU) result is discarded.
+
+Cache Hits and Misses:
+
+If a function is called with the same arguments, it's a cache hit (result is returned from cache).
+
+If called with new arguments, it's a cache miss (function executes and stores the result).
+
+🔹 Accessing Cache Information
+You can access the cache statistics, such as how many times the cache was used or missed:
+
+python
+Copy
+Edit
+print(fibonacci.cache_info())  # Cache statistics
+Example output:
+
+scss
+Copy
+Edit
+CacheInfo(hits=8, misses=11, maxsize=128, currsize=11)
+hits: Number of times the function call was fetched from the cache.
+
+misses: Number of times the function was computed and stored in the cache.
+
+🔹 Cache Clearing
+You can also clear the cache using the .cache_clear() method:
+
+python
+Copy
+Edit
+fibonacci.cache_clear()  # Clears the cache
+🔹 Example: Caching with Expensive Computation
+If you have an expensive computation, like querying a database or processing large data, caching can save you time. For example:
+
+python
+Copy
+Edit
+import time
+from functools import lru_cache
+
+@lru_cache(maxsize=None)  # Unlimited cache
+def slow_computation(x):
+    time.sleep(2)  # Simulate a time-consuming process
+    return x * x
+
+print(slow_computation(4))  # Takes 2 seconds
+print(slow_computation(4))  # Returns instantly from cache
+🔹 Summary of lru_cache Parameters:
+maxsize: The maximum number of cached results. None means unlimited.
+
+typed: If True, arguments of different types will be cached separately (fibonacci(2) and fibonacci(2.0) will be cached separately). Default is False.
+
+🔹 When Should You Use Caching?
+When you have functions that are called frequently with the same arguments.
+
+When the function performs expensive or time-consuming operations, like calculations, database queries, or file I/O.
