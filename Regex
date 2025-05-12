@@ -1,0 +1,269 @@
+ChatGPT said:
+Yes, docstrings work like comments, but with an important difference:
+They are actual string objects stored in Python and accessible at runtime, unlike regular comments which are completely ignored by the interpreter.
+
+🔸 Comparison: Docstring vs. Comment
+Feature	Docstring ("""...""")	Comment (#)
+Purpose	Documentation	Notes or explanations for developers
+Stored at runtime?	✅ Yes (can be accessed with . __doc__)	❌ No (ignored by interpreter)
+Visible in help()?	✅ Yes (help(function) shows it)	❌ No
+Use Location	Inside functions, classes, modules	Anywhere in the code
+
+✅ Example:
+python
+Copy
+Edit
+def square(n):
+    """Return the square of a number."""
+    return n * n
+
+# This is a regular comment explaining what the function does
+"""Return the square of a number.""" is a docstring.
+
+# This is a regular comment... is a comment, not stored or used by Python.
+
+So while both are for documentation, docstrings are more powerful because they can be programmatically accessed and used by documentation tools. Would you like to see how to document a full class or module using docstrings?
+
+
+
+You said:
+def square(n):
+    """Return the square of a number."""
+    return n*n
+
+print(square(4))
+I write this code but still i dont see the difference in doc string and comment
+
+ChatGPT said:
+Great observation — and totally normal! At first glance, docstrings and comments can seem similar because they both describe your code and don’t affect the output directly.
+
+But here’s the key: Docstrings are not visible unless you access them explicitly. Let’s walk through how you can see the difference:
+
+✅ Your Code:
+python
+Copy
+Edit
+def square(n):
+    """Return the square of a number."""
+    return n * n
+
+print(square(4))  # Output: 16
+This just prints 16, so you don’t see the docstring yet.
+
+👀 To See the Docstring:
+You need to print or access the __doc__ attribute:
+
+python
+Copy
+Edit
+print(square.__doc__)
+➕ Modified Code:
+python
+Copy
+Edit
+def square(n):
+    """Return the square of a number."""
+    return n * n
+
+print(square(4))              # Prints: 16
+print(square.__doc__)         # Prints: Return the square of a number.
+📌 Summary:
+# This is a comment → ignored by Python.
+
+"""This is a docstring""" → stored and retrievable via . __doc__.
+
+Want to see how to use docstrings to document an entire module or class too?
+
+
+
+You said:
+so doc string is a dunder methods
+
+ChatGPT said:
+Great insight — you're close! Let's clarify:
+
+🔹 Docstrings themselves are not dunder methods, but they are stored in a dunder attribute:
+__doc__ (pronounced "dunder doc").
+
+✅ What's a Dunder?
+Dunder = Double Underscore (like __init__, __str__, __doc__)
+
+These are special built-in attributes or methods in Python that give objects specific behaviors.
+
+📌 In Context:
+When you write a docstring like this:
+
+python
+Copy
+Edit
+def greet(name):
+    """Return a greeting message."""
+    return f"Hello, {name}!"
+Python stores "Return a greeting message." in the function’s __doc__ attribute, which is a dunder (special) attribute.
+
+So:
+
+greet.__doc__ → is a dunder attribute
+
+The string itself ("""...""") → is just a string literal, not a dunder method
+
+🔍 Fun Fact:
+You can also do this with modules, classes, and even the whole file:
+
+python
+Copy
+Edit
+"""This module does something cool."""
+def add(a, b):
+    """Add two numbers."""
+    return a + b
+
+print(add.__doc__)       # Function docstring
+print(__doc__)           # Module docstring (only works at the top level)
+
+🔹 What is Regex?
+Regex is a mini-language for defining text search patterns. Python provides regex functionality via the built-in re module.
+
+🔹 Importing Regex Module
+python
+Copy
+Edit
+import re
+🔹 Common Functions in re Module
+Function	Description
+re.match()	Checks for a match only at the beginning
+re.search()	Searches the whole string for a match
+re.findall()	Returns a list of all matches
+re.sub()	Replaces occurrences of a pattern
+re.split()	Splits string by pattern
+
+🔹 Basic Pattern Syntax
+Pattern	Matches
+.	Any character except newline
+\d	Digit (0-9)
+\D	Non-digit
+\w	Word character (a-z, A-Z, 0-9, _)
+\W	Non-word character
+\s	Whitespace
+^	Start of string
+$	End of string
+*	0 or more
++	1 or more
+{n}	Exactly n repetitions
+[abc]	a, b, or c
+`(a	b)`
+
+🔹 Example 1: Validating a Phone Number
+python
+Copy
+Edit
+import re
+
+text = "Call me at 9876543210"
+pattern = r"\d{10}"
+
+match = re.search(pattern, text)
+if match:
+    print("Phone number found:", match.group())
+🔹 Example 2: Email Validation
+python
+Copy
+Edit
+email = "test@example.com"
+pattern = r"[\w.-]+@[\w.-]+\.\w+"
+
+if re.fullmatch(pattern, email):
+    print("Valid email!")
+else:
+    print("Invalid email!")
+
+First, Import the Module
+python
+Copy
+Edit
+import re
+🔹 1. re.match(pattern, string)
+Matches the pattern only at the beginning of the string.
+
+python
+Copy
+Edit
+result = re.match(r"\d+", "123abc456")
+if result:
+    print("Match:", result.group())  # Output: 123
+🔸 result.group() gives you the actual matched string.
+
+🔹 2. re.search(pattern, string)
+Searches the whole string for the first match.
+
+python
+Copy
+Edit
+result = re.search(r"\d+", "abc123def456")
+if result:
+    print("Search found:", result.group())  # Output: 123
+🔹 3. re.findall(pattern, string)
+Returns all non-overlapping matches as a list.
+
+python
+Copy
+Edit
+matches = re.findall(r"\d+", "abc123def456ghi789")
+print("Findall:", matches)  # Output: ['123', '456', '789']
+🔹 4. re.finditer(pattern, string)
+Returns an iterator of match objects, allowing you to loop through each one.
+
+python
+Copy
+Edit
+for match in re.finditer(r"\d+", "abc123def456"):
+    print("Finditer match:", match.group())  # Output: 123 then 456
+🔹 5. re.sub(pattern, repl, string)
+Substitute all matches with a replacement string.
+
+python
+Copy
+Edit
+text = "My number is 1234567890"
+new_text = re.sub(r"\d", "X", text)
+print("Sub:", new_text)  # Output: My number is XXXXXXXXXX
+🔹 6. re.split(pattern, string)
+Splits the string wherever the pattern matches.
+
+python
+Copy
+Edit
+parts = re.split(r"\d+", "abc123def456ghi")
+print("Split:", parts)  # Output: ['abc', 'def', 'ghi']
+🔹 7. re.fullmatch(pattern, string)
+Only returns a match if the whole string matches the pattern.
+
+python
+Copy
+Edit
+result = re.fullmatch(r"\d+", "123456")
+if result:
+    print("Full match:", result.group())  # Output: 123456
+else:
+    print("Not a full match")
+🔍 What is .group()?
+group() is a method of the match object returned by functions like match(), search(), and finditer().
+
+It returns the actual string that was matched by the pattern.
+
+Example:
+python
+Copy
+Edit
+match = re.search(r"[A-Za-z]+", "123Hello456")
+print(match.group())  # Output: Hello
+✅ Quick Summary
+Method	Description	Returns
+match()	Start of string	Match object
+search()	First match anywhere	Match object
+findall()	All matches	List of strings
+finditer()	All matches	Iterator of match objects
+sub()	Replace matches	New string
+split()	Split by pattern	List of strings
+fullmatch()	Full-string match only	Match object
+
