@@ -1,0 +1,769 @@
+Django provides a variety of model field types that map to database columns and define the type of data that can be stored in each column. Below is a categorized list of the most commonly used model fields provided by Django in django.db.models:
+
+🔢 Numeric Fields
+Field	Description
+IntegerField	A 32-bit integer.
+BigIntegerField	A 64-bit integer.
+PositiveIntegerField	Positive integers only. (Deprecated in Django 5.0; use PositiveBigIntegerField instead)
+PositiveSmallIntegerField	Positive small integers.
+SmallIntegerField	Small integers.
+FloatField	Floating-point number.
+DecimalField	Fixed-precision decimal number (requires max_digits and decimal_places).
+
+🔤 Character and Text Fields
+Field	Description
+CharField	Short-to-medium strings (requires max_length).
+TextField	Large text (no max_length required).
+SlugField	Short label generally used in URLs.
+EmailField	Email address.
+URLField	URL.
+UUIDField	Stores a UUID.
+FilePathField	File path on the file system.
+
+📅 Date and Time Fields
+Field	Description
+DateField	Date (year, month, day).
+TimeField	Time (hour, minute, second).
+DateTimeField	Date and time.
+DurationField	A time duration.
+AutoDateField	(Custom; not built-in) For auto-setting creation or modification dates (use auto_now / auto_now_add on DateField or DateTimeField).
+
+✅ Boolean Fields
+Field	Description
+BooleanField	True/False (must not be null).
+NullBooleanField	Nullable boolean. (Deprecated in Django 3.1 — use BooleanField(null=True) instead.)
+
+🔗 Relational Fields
+Field	Description
+ForeignKey	Many-to-one relationship.
+OneToOneField	One-to-one relationship.
+ManyToManyField	Many-to-many relationship.
+
+🧩 Miscellaneous Fields
+Field	Description
+BinaryField	Stores raw binary data.
+JSONField	Stores structured JSON data (available in Django 3.1+).
+GenericIPAddressField	IP address (IPv4 or IPv6).
+
+🧠 Auto Fields
+Field	Description
+AutoField	Auto-incrementing primary key (integer).
+BigAutoField	Auto-incrementing 64-bit integer. (Default in Django 3.2+)
+
+---------------------------------------------------------------------------------------------------Models------------------------------------------------------------------------------------------------------
+1) What are models in Django?
+Models in Django are Python classes that define the structure of your database tables. Each model maps to a single table in the database, and each class attribute in the model becomes a column.
+
+Think of models as:
+
+A blueprint for how data is stored
+
+Where you define the fields and behavior of the data
+
+The foundation of Django’s ORM (Object-Relational Mapping)
+
+Example:
+
+python
+Copy
+Edit
+class Book(models.Model):
+    title = models.CharField(max_length=200)
+    published_date = models.DateField()
+This creates a database table like:
+
+id	title	published_date
+1	"My Book"	2023-01-01
+
+🛠️ 2) Why are models even used in Django?
+Main reasons:
+✅ Database Abstraction: You don’t write raw SQL — you use Python classes.
+
+✅ Data Integrity: You define field types, constraints, relationships, etc.
+
+✅ Querying Made Easy: You can use Django ORM for CRUD (Create, Read, Update, Delete) with intuitive syntax.
+
+✅ Central Source of Truth: Models define the shape of your data — used by forms, admin panel, views, serializers, etc.
+
+🧱 3) Why do we always create classes and not functions for models?
+Because:
+
+A model is a data structure, not a behavior.
+
+Django expects each model to be a subclass of models.Model, which requires a class-based definition.
+
+The class defines the table structure; functions are for logic or behavior, not data layout.
+
+Example of what not to do:
+
+python
+Copy
+Edit
+# ❌ Wrong: functions can't define database tables
+def Book():
+    return {'title': 'abc', 'author': 'xyz'}
+That’s just a dictionary — it has no connection to the database.
+
+⚙️ 4) What does models.Model mean?
+models.Model is the base class that all your Django models must inherit from.
+
+It provides:
+
+ORM capabilities
+
+Meta options (like ordering, verbose_name)
+
+Database table creation via makemigrations and migrate
+
+Built-in methods like .save(), .delete(), .objects.all(), etc.
+
+When you do this:
+
+python
+Copy
+Edit
+class Book(models.Model):
+    title = models.CharField(max_length=200)
+You’re saying:
+
+"Create a database model (i.e. table) called Book, and inherit all the useful ORM behavior from Django."
+
+Yes — you're exactly right ✅. Let’s make that idea a little clearer and show how models.Model works and what you're really doing when you write your own model.
+
+🔄 What’s Actually Happening When You Write a Django Model
+When you do this:
+
+python
+Copy
+Edit
+class Book(models.Model):
+    title = models.CharField(max_length=200)
+    published_date = models.DateField()
+You are:
+
+✅ 1. Inheriting from models.Model
+Django defines a base class Model inside django.db.models.
+
+This class gives your model:
+
+ORM features like .save(), .objects.all(), .filter(), etc.
+
+Metadata system for mapping Python classes to SQL tables
+
+Integration with forms, admin, migrations, etc.
+
+1. Model Meta Options (class Meta)
+The Meta class inside a model lets you customize behavior like table name, ordering, etc.
+
+python
+Copy
+Edit
+class Book(models.Model):
+    title = models.CharField(max_length=100)
+
+    class Meta:
+        ordering = ['title']         # Default sort order
+        verbose_name = "Book Title"  # Human-readable name
+        db_table = 'my_books_table'  # Custom SQL table name
+🔁 2. Model Relationships (ForeignKey, ManyToMany, OneToOne)
+Relationships are essential in real-world databases.
+
+python
+Copy
+Edit
+class Author(models.Model):
+    name = models.CharField(max_length=100)
+
+class Book(models.Model):
+    author = models.ForeignKey(Author, on_delete=models.CASCADE)
+Django automatically creates joins and reverse lookups:
+
+python
+Copy
+Edit
+book.author         # Forward
+author.book_set.all()  # Reverse
+🧪 3. Model Methods (Your Own Business Logic)
+You can add custom methods to your models:
+
+python
+Copy
+Edit
+class Book(models.Model):
+    title = models.CharField(max_length=100)
+
+    def is_classic(self):
+        return self.title in ["1984", "Moby Dick", "Pride and Prejudice"]
+🛠 4. Custom Manager / QuerySet
+You can write custom queries using managers:
+
+python
+Copy
+Edit
+class BookManager(models.Manager):
+    def published(self):
+        return self.filter(published_date__isnull=False)
+
+class Book(models.Model):
+    title = models.CharField(max_length=100)
+    published_date = models.DateField(null=True)
+
+    objects = BookManager()
+Usage:
+
+python
+Copy
+Edit
+Book.objects.published()
+🧰 5. Model Inheritance
+Django supports multiple types of model inheritance:
+
+a) Abstract Base Classes
+python
+Copy
+Edit
+class TimeStampedModel(models.Model):
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        abstract = True
+
+class Post(TimeStampedModel):
+    title = models.CharField(max_length=100)
+Useful for shared fields like created_at, updated_at.
+
+✅ 6. Validation (clean())
+You can define model-level validation logic:
+
+python
+Copy
+Edit
+from django.core.exceptions import ValidationError
+
+class Product(models.Model):
+    price = models.DecimalField(max_digits=10, decimal_places=2)
+
+    def clean(self):
+        if self.price < 0:
+            raise ValidationError("Price cannot be negative.")
+Run with:
+
+python
+Copy
+Edit
+product.full_clean()
+💾 7. Signals (Advanced Use)
+You can hook into model lifecycle events:
+
+python
+Copy
+Edit
+from django.db.models.signals import post_save
+from django.dispatch import receiver
+
+@receiver(post_save, sender=Book)
+def notify_new_book(sender, instance, created, **kwargs):
+    if created:
+        print(f"New book added: {instance.title}")
+🧩 8. __str__ Method
+Always define this for better readability:
+
+python
+Copy
+Edit
+def __str__(self):
+    return self.title
+This shows up in admin, shell, and logs.
+
+🗃 9. Unique Constraints & Choices
+You can enforce data rules like uniqueness:
+
+python
+Copy
+Edit
+class User(models.Model):
+    email = models.EmailField(unique=True)
+You can also restrict allowed values:
+
+python
+Copy
+Edit
+STATUS_CHOICES = [
+    ('draft', 'Draft'),
+    ('published', 'Published'),
+]
+
+status = models.CharField(max_length=10, choices=STATUS_CHOICES)
+🛡 10. Protecting Data with on_delete Options
+Foreign keys require on_delete, and it’s important:
+
+python
+Copy
+Edit
+models.ForeignKey(Author, on_delete=models.CASCADE)
+Other options:
+
+PROTECT – prevents deletion if referenced
+
+SET_NULL – sets to NULL
+
+DO_NOTHING – you handle it manually
+
+----------------------------------------------------------------------------------------------form------------------------------------------------------------------------------------------------------
+ What are Forms in Django?
+Forms in Django are Python classes used to:
+
+Generate HTML form elements
+
+Validate input data from the user (e.g. required fields, data types)
+
+Convert input into Python-native types
+
+Clean and sanitize data
+
+There are two main types of forms in Django:
+
+Type	Description
+forms.Form	A regular form — not linked to any model
+forms.ModelForm	A form that's tied directly to a model
+
+🔹 1. forms.Form – Regular Form (Manual Fields)
+You define each field yourself.
+
+python
+Copy
+Edit
+from django import forms
+
+class ContactForm(forms.Form):
+    name = forms.CharField(max_length=100)
+    email = forms.EmailField()
+    message = forms.CharField(widget=forms.Textarea)
+Used in a view like this:
+
+python
+Copy
+Edit
+def contact_view(request):
+    if request.method == 'POST':
+        form = ContactForm(request.POST)
+        if form.is_valid():
+            # process form.cleaned_data
+            pass
+    else:
+        form = ContactForm()
+    return render(request, 'contact.html', {'form': form})
+🔹 2. forms.ModelForm – Model-Backed Form (Most Common)
+Django auto-generates form fields based on a model.
+
+python
+Copy
+Edit
+from django import forms
+from .models import Book
+
+class BookForm(forms.ModelForm):
+    class Meta:
+        model = Book
+        fields = ['title', 'published_date']
+This saves tons of time — it connects directly to your model and handles saving the data too.
+
+In a view:
+
+python
+Copy
+Edit
+def add_book(request):
+    if request.method == 'POST':
+        form = BookForm(request.POST)
+        if form.is_valid():
+            form.save()  # Saves to the database
+    else:
+        form = BookForm()
+    return render(request, 'add_book.html', {'form': form})
+🔐 Built-in Validation
+Django automatically validates required fields, data types, and choices.
+
+You can add your own custom validation too using:
+
+clean_<fieldname>()
+
+clean() (for full-form validation)
+
+python
+Copy
+Edit
+class BookForm(forms.ModelForm):
+    def clean_title(self):
+        title = self.cleaned_data['title']
+        if 'badword' in title.lower():
+            raise forms.ValidationError("Inappropriate word in title!")
+        return title
+🎨 Form Rendering in Templates
+In your template (add_book.html):
+
+html
+Copy
+Edit
+<form method="post">
+    {% csrf_token %}
+    {{ form.as_p }}
+    <button type="submit">Submit</button>
+</form>
+Other options:
+
+form.as_table – renders each field as a table row
+
+form.as_ul – renders as unordered list
+
+Or render field-by-field: {{ form.title }}, {{ form.published_date }}
+
+📋 Summary: When to Use What
+Use Case	Form Type
+Manual fields, unrelated to models	forms.Form
+Create/edit database records	forms.ModelForm
+
+Useful Django Forms Tips & Features
+1. Customizing Widgets
+You can customize how form fields render HTML inputs:
+
+python
+Copy
+Edit
+from django import forms
+
+class ContactForm(forms.Form):
+    message = forms.CharField(widget=forms.Textarea(attrs={
+        'rows': 5, 'cols': 40, 'class': 'my-textarea-class'
+    }))
+This helps you add CSS classes, placeholders, HTML attributes.
+
+2. Initial Values
+Set default values for form fields:
+
+python
+Copy
+Edit
+form = ContactForm(initial={'name': 'John Doe'})
+3. Handling File Uploads
+Django forms handle file uploads easily with FileField and ImageField.
+
+In form:
+
+python
+Copy
+Edit
+class UploadForm(forms.Form):
+    file = forms.FileField()
+In view:
+
+python
+Copy
+Edit
+if request.method == 'POST':
+    form = UploadForm(request.POST, request.FILES)
+    if form.is_valid():
+        handle_uploaded_file(request.FILES['file'])
+4. Multiple Forms in One View
+You can manage multiple forms in a single view, useful for complex pages.
+
+python
+Copy
+Edit
+def my_view(request):
+    form1 = FormOne()
+    form2 = FormTwo()
+    # Handle POST, validate separately
+5. Formsets
+When you want to handle multiple instances of a form on one page (like multiple addresses), use formsets:
+
+python
+Copy
+Edit
+from django.forms import formset_factory
+
+AddressFormSet = formset_factory(AddressForm, extra=3)
+formset = AddressFormSet()
+6. Custom Field Validation
+Besides clean_<fieldname>(), you can also add validators to fields:
+
+python
+Copy
+Edit
+from django.core.validators import RegexValidator
+
+phone_validator = RegexValidator(regex=r'^\+?1?\d{9,15}$',
+                                 message="Phone number must be entered in the format: '+999999999'.")
+
+class MyForm(forms.Form):
+    phone = forms.CharField(validators=[phone_validator])
+7. Non-Field Errors
+You can raise errors that apply to the whole form, not just one field:
+
+python
+Copy
+Edit
+def clean(self):
+    cleaned_data = super().clean()
+    start = cleaned_data.get('start_date')
+    end = cleaned_data.get('end_date')
+
+    if start and end and start > end:
+        raise forms.ValidationError("Start date must be before end date.")
+8. Overriding save() in ModelForm
+Customize what happens when saving:
+
+python
+Copy
+Edit
+class BookForm(forms.ModelForm):
+    def save(self, commit=True):
+        book = super().save(commit=False)
+        # do something with book
+        if commit:
+            book.save()
+        return book
+9. Using exclude in ModelForm.Meta
+Instead of listing all fields, you can exclude some:
+
+python
+Copy
+Edit
+class BookForm(forms.ModelForm):
+    class Meta:
+        model = Book
+        exclude = ['created_at', 'updated_at']
+10. CSRF Protection
+When rendering forms in templates, always include {% csrf_token %} inside your <form> tags to protect against CSRF attacks.
+
+Bonus: Debugging Forms
+Use form.errors to check why a form is invalid.
+
+Use form.non_field_errors() for global errors.
+
+Use form.cleaned_data after validation.
+
+----------------------------------------------------------------------------------------------------------Admin.py------------------------------------------------------------------------------------------
+ The admin.py file in Django is way more powerful than just registering models — it’s where you customize the Django Admin interface to fit your needs and make managing your data super smooth.
+
+Here’s a deep dive into what you can do in admin.py beyond just registering models.
+
+🛠️ What is admin.py?
+It’s where you register your models with the Django admin site.
+
+It’s where you customize how models appear and behave in the admin interface.
+
+Allows adding search, filters, list displays, inline editing, and more.
+
+🔥 Useful Things to Know About admin.py
+1. Basic Model Registration
+python
+Copy
+Edit
+from django.contrib import admin
+from .models import Book
+
+admin.site.register(Book)
+This registers your model with default admin UI.
+
+2. Customizing ModelAdmin
+To customize how the model appears in admin, create a class:
+
+python
+Copy
+Edit
+class BookAdmin(admin.ModelAdmin):
+    list_display = ('title', 'published_date')
+    search_fields = ['title']
+    list_filter = ['published_date']
+
+admin.site.register(Book, BookAdmin)
+list_display: Which fields show up in the list view
+
+search_fields: Add a search box for those fields
+
+list_filter: Add filter sidebar for those fields
+
+3. Adding Inline Models
+If you have related models, you can edit them inline.
+
+python
+Copy
+Edit
+class ChapterInline(admin.TabularInline):
+    model = Chapter
+    extra = 1  # how many empty forms to display
+
+class BookAdmin(admin.ModelAdmin):
+    inlines = [ChapterInline]
+
+admin.site.register(Book, BookAdmin)
+4. Fieldsets — Organize Form Layout
+Customize the form layout with fieldsets:
+
+python
+Copy
+Edit
+class BookAdmin(admin.ModelAdmin):
+    fieldsets = (
+        (None, {
+            'fields': ('title', 'author')
+        }),
+        ('Advanced options', {
+            'classes': ('collapse',),
+            'fields': ('published_date', 'summary'),
+        }),
+    )
+5. Readonly Fields
+Make some fields readonly in admin:
+
+python
+Copy
+Edit
+class BookAdmin(admin.ModelAdmin):
+    readonly_fields = ('created_at',)
+6. Custom Actions
+Define actions to perform on selected items:
+
+python
+Copy
+Edit
+def make_published(modeladmin, request, queryset):
+    queryset.update(status='published')
+make_published.short_description = "Mark selected books as published"
+
+class BookAdmin(admin.ModelAdmin):
+    actions = [make_published]
+7. Overriding Save Methods
+You can override save_model to customize save behavior:
+
+python
+Copy
+Edit
+class BookAdmin(admin.ModelAdmin):
+    def save_model(self, request, obj, form, change):
+        # do something before saving
+        obj.modified_by = request.user
+        super().save_model(request, obj, form, change)
+8. List Editable
+Allow some fields to be edited directly in the list view:
+
+python
+Copy
+Edit
+class BookAdmin(admin.ModelAdmin):
+    list_display = ('title', 'status')
+    list_editable = ('status',)
+9. Prepopulated Fields
+Auto-fill a field based on another (like slug from title):
+
+python
+Copy
+Edit
+class BookAdmin(admin.ModelAdmin):
+    prepopulated_fields = {'slug': ('title',)}
+10. Filtering ForeignKey dropdown with limit_choices_to
+In the model, you can limit choices shown in ForeignKey fields, but also:
+
+python
+Copy
+Edit
+class BookAdmin(admin.ModelAdmin):
+    def formfield_for_foreignkey(self, db_field, request, **kwargs):
+        if db_field.name == "author":
+            kwargs["queryset"] = Author.objects.filter(active=True)
+        return super().formfield_for_foreignkey(db_field, request, **kwargs)
+⚡ Bonus Tips
+You can register proxy models for different admin behavior.
+
+Use autocomplete_fields to speed up foreign key searches.
+
+Customize admin templates if you want your own UI.
+
+Key attributes and methods provided by ModelAdmin (including your examples):
+Attribute / Method	Purpose
+list_display	Tuple or list of field names or methods on the model to display as columns in the changelist view.
+search_fields	List of field names on which the search box should operate.
+list_filter	List of field names or related fields to filter the changelist by.
+ordering	Default ordering for the changelist.
+list_per_page	Number of items displayed per page in the changelist.
+fields	Controls the layout of fields on the edit page (form).
+readonly_fields	Fields that should be displayed but not editable in the admin form.
+filter_horizontal	Fields to display with a horizontal filter widget (for ManyToMany relationships).
+filter_vertical	Same as above, but vertical layout.
+prepopulated_fields	Dictionary mapping fields to be auto-populated based on other fields (useful for slugs).
+form	Custom form class to use for the admin add/change form.
+save_model()	Method called when saving an object via admin.
+get_queryset()	Returns the queryset used to display the changelist.
+has_add_permission()	Controls whether the user can add new objects.
+has_change_permission()	Controls whether the user can change objects.
+has_delete_permission()	Controls whether the user can delete objects.
+actions	List of admin actions available in the changelist.
+
+-------------------------------------------------------------------------------------------Apps.py-----------------------------------------------------------------------------------------------------------What is apps.py in Django?
+Every Django app has an apps.py file.
+
+It defines a class called an AppConfig.
+
+This class configures the app — giving Django metadata and hooking into the app's lifecycle.
+
+Why do we have apps.py?
+To tell Django about your app’s configuration.
+
+To customize app-level settings, like its name or verbose label.
+
+To hook signals or perform app-specific setup when Django starts.
+
+What does a typical apps.py look like?
+python
+Copy
+Edit
+from django.apps import AppConfig
+
+class MyAppConfig(AppConfig):
+    default_auto_field = 'django.db.models.BigAutoField'
+    name = 'myapp'
+    verbose_name = "My Application"
+Explanation:
+Attribute	Purpose
+name	The full Python path to the app (required)
+verbose_name	Human-readable app name shown in admin
+default_auto_field	Default type of primary key field for models (Django 3.2+)
+
+How is apps.py used?
+When you add your app to INSTALLED_APPS in settings.py, Django uses apps.py to load the app.
+
+You can override the ready() method inside your AppConfig class to execute startup code, like importing signal handlers:
+
+python
+Copy
+Edit
+class MyAppConfig(AppConfig):
+    name = 'myapp'
+
+    def ready(self):
+        import myapp.signals  # Import signal handlers
+Do you always have to edit apps.py?
+No, for simple apps the default generated apps.py usually works fine.
+
+But when you want to customize app metadata, or hook into signals, or change the default primary key type, you edit it.
+
+Summary
+Aspect	Purpose
+AppConfig class	Configures your Django app
+name	Python import path to the app
+verbose_name	Friendly name for admin display
+default_auto_field	Default primary key type for models
+ready() method	Code that runs when app is loaded (signals etc.)
+
+-------------------------------------------------------------------------------------Field Lookup ---------------------------------------------------------------------------------------------------------
+ Other Common Field Lookups (with __):
+Lookup	Meaning	Example
+__exact	exact match	title__exact="1984"
+__icontains	case-insensitive substring match	title__icontains="moby"
+__gte	greater than or equal to	published_date__gte="2000-01-01"
+__lte	less than or equal to	published_date__lte="2020-01-01"
+__in	value is in a list	title__in=["1984", "Dune"]
+__year	extract the year from a date	published_date__year=2020
+__isnull	field is null or not	published_date__isnull=False
