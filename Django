@@ -701,6 +701,15 @@ has_change_permission()	Controls whether the user can change objects.
 has_delete_permission()	Controls whether the user can delete objects.
 actions	List of admin actions available in the changelist.
 
+lass BookInline(admin.TabularInline):  # 👈 The inline class
+    model = Book
+    extra = 1  # How many empty forms to show
+
+class AuthorAdmin(admin.ModelAdmin):    # 👈 Link it to the parent
+    inlines = [BookInline]
+
+admin.site.register(Author, AuthorAdmin)
+
 -------------------------------------------------------------------------------------------Apps.py-----------------------------------------------------------------------------------------------------------What is apps.py in Django?
 Every Django app has an apps.py file.
 
@@ -767,3 +776,98 @@ __lte	less than or equal to	published_date__lte="2020-01-01"
 __in	value is in a list	title__in=["1984", "Dune"]
 __year	extract the year from a date	published_date__year=2020
 __isnull	field is null or not	published_date__isnull=False
+
+
+
+
+
+------------------------------------------------------------------------Source/Through/prefetch---------------------------------------------------------------
+🔗 In Django Relationships: What Do source and through Mean?
+These terms come up when you're dealing with ForeignKey and ManyToManyField relationships — especially in serializers (like DRF), and model definitions.
+
+🔍 1. What is source?
+source is used in Django REST Framework (DRF) serializers.
+
+It tells the serializer which field or method on the model the serializer field is pulling data from.
+
+✅ Example:
+python
+Copy
+Edit
+class Author(models.Model):
+    name = models.CharField(max_length=100)
+
+class Book(models.Model):
+    title = models.CharField(max_length=100)
+    author = models.ForeignKey(Author, on_delete=models.CASCADE)
+python
+Copy
+Edit
+class BookSerializer(serializers.ModelSerializer):
+    author_name = serializers.CharField(source='author.name')
+
+    class Meta:
+        model = Book
+        fields = ['title', 'author_name']
+🔹 Here, source='author.name' tells DRF:
+
+"This field (author_name) comes from book.author.name."
+
+🔁 2. What is through?
+through is used in ManyToManyField to specify a custom intermediate table (model).
+
+Useful when you want to store extra data about the relationship.
+
+✅ Example: Many-to-Many Without through
+python
+Copy
+Edit
+class Student(models.Model):
+    name = models.CharField(max_length=100)
+
+class Course(models.Model):
+    name = models.CharField(max_length=100)
+    students = models.ManyToManyField(Student)
+Here, Django creates a hidden table automatically to link students and courses.
+
+✅ Now With through
+class Enrollment(models.Model):
+    student = models.ForeignKey(Student, on_delete=models.CASCADE)
+    course = models.ForeignKey(Course, on_delete=models.CASCADE)
+    enrolled_on = models.DateField(auto_now_add=True)
+
+class Course(models.Model):
+    name = models.CharField(max_length=100)
+    students = models.ManyToManyField(Student, through='Enrollment')
+🔹 Now you're saying:
+
+“Use the Enrollment model as the middle table between Course and Student.”
+
+You can now store extra info (like enrolled_on, grades, etc.) in the relationship itself
+
+ Example Without prefetch_related()
+python
+Copy
+Edit
+# Models
+class Product(models.Model):
+    name = models.CharField(max_length=100)
+
+class Tag(models.Model):
+    name = models.CharField(max_length=50)
+    products = models.ManyToManyField(Product, related_name="tags")
+
+# View
+products = Product.objects.all()
+for product in products:
+    print(product.tags.all())  # <- Triggers a new query per product
+If you have 100 products, this runs 101 queries (1 for products, 1 for each product's tags).
+
+⚡ With prefetch_related()
+python
+Copy
+Edit
+products = Product.objects.prefetch_related('tags')
+for product in products:
+    print(product.tags.all())  # Uses cached data, no extra queries
+Now it runs just 2 queries: one for products, one for tags.
