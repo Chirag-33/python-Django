@@ -142,14 +142,6 @@ Set up CI/CD (GitHub Actions, Jenkins).
 
 Would you like a mock interview session or want help answering more Django/DRF questions? I can simulate an interview with real-time feedback if you want.
 
-
-
-You said:
-before the mock interview can u tell me about more such real life protection 
-
-ChatGPT said:
-Absolutely—real-life protection and security practices in Django are critical, especially when you're building production-ready applications. Let’s go beyond the basics and cover real-world protections that interviewers look for and that actually keep your app safe in production:
-
 🔐 REAL-WORLD DJANGO SECURITY PRACTICES
 🔸 1. Use Environment Variables for Sensitive Settings
 Never hard-code sensitive data (e.g., SECRET_KEY, DB credentials).
@@ -163,7 +155,6 @@ django-environ
 Load from .env files or environment directly:
 
 python
-Copy
 Edit
 import os
 SECRET_KEY = os.getenv('DJANGO_SECRET_KEY')
@@ -179,15 +170,9 @@ Use strong passwords for superusers.
 🔸 3. Use HTTPS Everywhere
 Redirect all HTTP traffic to HTTPS:
 
-python
-Copy
-Edit
 SECURE_SSL_REDIRECT = True
 Set HSTS headers:
 
-python
-Copy
-Edit
 SECURE_HSTS_SECONDS = 31536000
 SECURE_HSTS_INCLUDE_SUBDOMAINS = True
 SECURE_HSTS_PRELOAD = True
@@ -198,18 +183,12 @@ Prevents XSS by controlling what scripts/images can be loaded:
 
 Use the django-csp package:
 
-python
-Copy
-Edit
 MIDDLEWARE += ['csp.middleware.CSPMiddleware']
 CSP_DEFAULT_SRC = ("'self'",)
 CSP_SCRIPT_SRC = ("'self'", 'cdn.example.com')
 🔸 5. Set Secure Headers
 These headers protect against XSS, clickjacking, etc.
 
-python
-Copy
-Edit
 SECURE_BROWSER_XSS_FILTER = True
 X_FRAME_OPTIONS = 'DENY'
 SECURE_CONTENT_TYPE_NOSNIFF = True
@@ -238,9 +217,6 @@ Protect APIs from brute force:
 
 Use DRF Throttling:
 
-python
-Copy
-Edit
 REST_FRAMEWORK = {
     'DEFAULT_THROTTLE_CLASSES': [
         'rest_framework.throttling.AnonRateThrottle',
@@ -283,9 +259,6 @@ ELK Stack (logs)
 🔸 12. Django Security Checklist (built-in)
 Run:
 
-bash
-Copy
-Edit
 python manage.py check --deploy
 This gives you a list of security recommendations for production.
 
@@ -302,13 +275,7 @@ Would you like a PDF cheat sheet or quick notes to revise these before interview
 
 Or ready to jump into a mock interview now?
 
-
-
-You said:
 Any more real life interview question which an interviewer can ask ? if u know that please help me
-
-ChatGPT said:
-Yes—definitely. Interviewers for Django and Django Rest Framework (DRF) roles often ask real-world, situational, and architecture-focused questions—especially if you're interviewing for mid or senior roles. These go beyond basic Django usage and test your understanding of best practices, deployment, performance, scalability, and security.
 
 Here’s a curated list of real-life Django/DRF interview questions that you may encounter:
 
@@ -337,18 +304,12 @@ Override the delete() method and add is_deleted = models.BooleanField(default=Fa
 
 Use managers or custom QuerySets to exclude deleted items:
 
-python
-Copy
-Edit
 class ActiveManager(models.Manager):
     def get_queryset(self):
         return super().get_queryset().filter(is_deleted=False)
 🧾 5. How do you implement pagination in DRF?
 Use PageNumberPagination, LimitOffsetPagination, or custom pagination:
 
-python
-Copy
-Edit
 REST_FRAMEWORK = {
     'DEFAULT_PAGINATION_CLASS': 'rest_framework.pagination.PageNumberPagination',
     'PAGE_SIZE': 10
@@ -469,14 +430,6 @@ Give you a checklist PDF for revision?
 
 Let me know how deep you'd like to go.
 
-
-
-You said:
-more and more 
-
-ChatGPT said:
-Awesome! You're clearly committed, and that attitude will make a difference in interviews. Here's a fresh, advanced batch of real-life Django + DRF + system design interview questions—the kind that often come up when interviewers want to test how you'd build or run a real-world system, not just code.
-
 🧠 REAL-WORLD DJANGO / DRF INTERVIEW QUESTIONS — CONTINUED
 🧵 18. How do you handle long-running tasks in Django?
 Celery + Redis/RabbitMQ is the standard.
@@ -494,9 +447,6 @@ Prevents partial DB updates.
 
 Common in payment handling or multiple model saves.
 
-python
-Copy
-Edit
 from django.db import transaction
 with transaction.atomic():
     order.save()
@@ -506,9 +456,6 @@ Lazy: not executed until needed.
 
 Chainable and cacheable:
 
-python
-Copy
-Edit
 users = User.objects.filter(active=True)  # Not run yet
 users_list = list(users)  # Now it's executed
 🔍 21. How do you implement search in Django?
@@ -554,9 +501,6 @@ Use django-cors-headers package.
 
 Add to INSTALLED_APPS and set allowed origins:
 
-python
-Copy
-Edit
 CORS_ALLOWED_ORIGINS = [
     "https://yourfrontend.com",
 ]
@@ -600,9 +544,6 @@ ForeignKey(unique=True) works, but is not as explicit in intent.
 🌐 31. How would you build a rate-limited API in DRF?
 Use built-in throttling:
 
-python
-Copy
-Edit
 REST_FRAMEWORK = {
     'DEFAULT_THROTTLE_CLASSES': [
         'rest_framework.throttling.AnonRateThrottle',
@@ -666,22 +607,11 @@ Would you like me to assemble a "Top 100 Django/DRF Interview Questions" documen
 
 Let me know what kind of practice or format you’d prefer next!
 
-
-
-You said:
 yes please lets go for system design and how to structure django project and more which ever you fill like
-
-ChatGPT said:
-Perfect. Now we’re leveling up into system design + Django project architecture, which is exactly what sets apart a regular developer from someone ready to lead or build scalable systems.
-
-Let’s dive into:
 
 🧱 PART 1: Django Project Structure – For Real-World & Scalable Apps
 Here’s a clean and scalable structure used in production by companies:
 
-bash
-Copy
-Edit
 myproject/
 ├── config/                  # Project settings (can be renamed from myproject/)
 │   ├── __init__.py
@@ -910,13 +840,8 @@ Cannot easily revoke a token unless you add some state (e.g. a denylist)
 Token size is larger since it includes all necessary data
 
 Let me know if you want to see an example JWT or how validation works!
-
-
-
-You said:
 what is csrf token 
 
-ChatGPT said:
 A CSRF token (Cross-Site Request Forgery token) is a security measure used to protect web applications from CSRF attacks, which are attempts to trick a logged-in user into submitting unwanted actions to a web application without their knowledge.
 
 🛡️ What Is a CSRF Attack?
