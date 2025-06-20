@@ -36,18 +36,13 @@ await asyncio.sleep(1): Pauses the function for 1 second without blocking other 
 asyncio.run(say_hello()): Runs the coroutine say_hello().
 
 Output:
-nginx
-Copy
-Edit
 Hello
 World
 🔹 Running Multiple Coroutines Concurrently
 You can run multiple asynchronous tasks concurrently with asyncio.gather().
 
 Example 2: Running Multiple Coroutines Concurrently
-python
-Copy
-Edit
+
 import asyncio
 
 async def task1():
@@ -84,9 +79,6 @@ You can replace asyncio.sleep() with real I/O tasks, like making HTTP requests, 
 🔹 Example 3: Asynchronous HTTP Requests
 You can use libraries like aiohttp to make asynchronous HTTP requests.
 
-python
-Copy
-Edit
 import asyncio
 import aiohttp
 
@@ -112,9 +104,6 @@ This would fetch all the pages concurrently without blocking your program.
 Sometimes you might want to start a task without waiting for it immediately, and asyncio.create_task() helps with that.
 
 Example 4: Using asyncio.create_task()
-python
-Copy
-Edit
 import asyncio
 
 async def task1():
@@ -147,9 +136,6 @@ You still await the tasks at the end to ensure they're completed before the prog
 Just like in regular Python code, you can use try/except blocks to handle exceptions in asynchronous functions.
 
 Example 5: Handling Errors
-python
-Copy
-Edit
 import asyncio
 
 async def risky_task():
@@ -186,11 +172,6 @@ The with statement in Python is typically used to ensure proper resource managem
 
 In aiohttp, the with statement is used to ensure that the HTTP session and the response objects are properly closed after they are no longer needed. This is part of the context management protocol in Python.
 
-Let’s break it down in your example:
-
-python
-Copy
-Edit
 import asyncio
 import aiohttp
 
@@ -230,9 +211,6 @@ In asynchronous programming, especially with libraries like aiohttp, async with 
 🔹 What Happens Without async with?
 If you don't use async with with aiohttp, you’d need to manually ensure that the session and response objects are closed, which is harder to manage correctly. Here’s a version without async with:
 
-python
-Copy
-Edit
 import asyncio
 import aiohttp
 
@@ -275,9 +253,7 @@ If aiohttp.get() is like making a phone call every time you want to ask somethin
 then ClientSession is like staying on the line for multiple questions.
 
 🔹 Typical Usage of ClientSession
-python
-Copy
-Edit
+
 import aiohttp
 import asyncio
 
@@ -305,9 +281,6 @@ This is why we use async with — it automatically closes the session for us, ev
 🔹 Without async with
 Here’s the manual way (which is less safe):
 
-python
-Copy
-Edit
 async def fetch(url):
     session = aiohttp.ClientSession()
     response = await session.get(url)
@@ -325,9 +298,6 @@ Trigger warnings or errors from the OS or aiohttp.
 🔹 Optional Features in ClientSession
 You can also pass useful things like:
 
-python
-Copy
-Edit
 session = aiohttp.ClientSession(
     headers={"User-Agent": "MyBot"},
     cookies={"sessionid": "abc123"},
@@ -340,10 +310,6 @@ ClientSession	Manages and reuses HTTP connections (efficient)
 session.get()	Makes an HTTP GET request using the session
 session.close()	Closes the session and releases resources
 async with	Safely opens and closes the session automatically
-
-You’re asking the right questions, and you're very close to getting a clear mental model of how ClientSession works in aiohttp.
-
-Let’s untangle it step by step, especially focusing on:
 
 What is ClientSession really doing?
 
@@ -388,9 +354,6 @@ What this does: Tells the server that the request is coming from "MyBot".
 Real browsers send headers like "Mozilla/5.0", and some websites reject requests that don't look like a real browser.
 
 Other examples of headers:
-python
-Copy
-Edit
 headers={
     "Accept": "application/json",
     "Authorization": "Bearer <your_token>"
@@ -398,24 +361,15 @@ headers={
 ✅ Cookies – Small Bits of Info the Server Stores Between Requests
 Purpose: Carry session data — e.g., if you logged in, the cookie stores your session ID so the server knows you're authenticated.
 
-python
-Copy
-Edit
 cookies={"sessionid": "abc123"}
 This is the same as if a browser stored a cookie when you logged into a website. Every future request sends that cookie to keep you logged in.
 
 ✅ Auth – Send Login Info Automatically
 Purpose: Provide login credentials as part of the request.
 
-python
-Copy
-Edit
 auth=aiohttp.BasicAuth('user', 'pass')
 This adds an Authorization header like:
 
-makefile
-Copy
-Edit
 Authorization: Basic dXNlcjpwYXNz
 Which is base64 encoded "user:pass" — it’s the standard for basic HTTP auth.
 
@@ -427,11 +381,6 @@ With Session:
 You define everything once when you create the session — and it automatically applies to every request you make through it.
 
 ✅ Full Example
-Here’s a realistic usage:
-
-python
-Copy
-Edit
 import aiohttp
 import asyncio
 
