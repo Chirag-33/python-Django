@@ -1,28 +1,18 @@
-
-🔁 Python Loops: for and while (In-Depth Guide)
-Python supports two main types of loops:
-
 for loop – used for iterating over sequences (like lists, strings, tuples, ranges, etc.)
 
 while loop – used when we want to loop until a condition becomes False
 
 🔹 1. for Loop
 🔸 Basic Syntax:
-python
-Copy
-Edit
+ 
 for variable in iterable:
     # code block
 ✅ Example:
-python
-Copy
-Edit
+ 
 for i in range(5):
     print(i)
 Output:
-
-Copy
-Edit
+ 
 0
 1
 2
@@ -36,37 +26,27 @@ string	Sequence of characters	"hello"
 dict	Keys, values, or key-value pairs	my_dict.items()
 
 🔁 Looping Through a List
-python
-Copy
-Edit
+ 
 fruits = ["apple", "banana", "cherry"]
 for fruit in fruits:
     print(fruit)
 🔁 Looping Through a String
-python
-Copy
-Edit
+ 
 for char in "python":
     print(char)
 🔁 Looping Through a Dictionary
-python
-Copy
-Edit
+ 
 student = {"name": "Alice", "age": 22}
 
 for key, value in student.items():
     print(key, "->", value)
 🔹 2. while Loop
 🔸 Basic Syntax:
-python
-Copy
-Edit
+ 
 while condition:
     # code block
 ✅ Example:
-python
-Copy
-Edit
+ 
 i = 0
 while i < 5:
     print(i)
@@ -78,17 +58,13 @@ continue	Skip the current iteration and go to next
 pass	Placeholder, does nothing
 
 🔸 break Example:
-python
-Copy
-Edit
+ 
 for i in range(5):
     if i == 3:
         break
     print(i)
 🔸 continue Example:
-python
-Copy
-Edit
+ 
 for i in range(5):
     if i == 2:
         continue
@@ -97,17 +73,12 @@ for i in range(5):
 Nested loops are loops inside loops. Common in grids, tables, and patterns.
 
 ✅ Example 1: Nested for loop
-python
-Copy
-Edit
+ 
 for i in range(3):
     for j in range(2):
         print(f"i={i}, j={j}")
 Output:
-
-ini
-Copy
-Edit
+ 
 i=0, j=0
 i=0, j=1
 i=1, j=0
@@ -115,9 +86,7 @@ i=1, j=1
 i=2, j=0
 i=2, j=1
 ✅ Example 2: Multiplication Table (Nested loop)
-python
-Copy
-Edit
+ 
 for i in range(1, 4):
     for j in range(1, 4):
         print(f"{i}*{j}={i*j}", end="  ")
@@ -125,15 +94,12 @@ for i in range(1, 4):
 Output:
 
 markdown
-Copy
-Edit
+ 
 1*1=1  1*2=2  1*3=3  
 2*1=2  2*2=4  2*3=6  
 3*1=3  3*2=6  3*3=9  
 ✅ Example 3: Pattern Printing
-python
-Copy
-Edit
+ 
 for i in range(1, 6):
     for j in range(i):
         print("*", end="")
@@ -141,8 +107,7 @@ for i in range(1, 6):
 Output:
 
 markdown
-Copy
-Edit
+ 
 *
 **
 ***
@@ -150,20 +115,14 @@ Edit
 *****
 🔁 Loop with else
 Python has a unique feature: else with loops. It runs if the loop completes without a break.
-
-python
-Copy
-Edit
+ 
 for i in range(5):
     print(i)
 else:
     print("Loop finished naturally")
 🔄 Looping with enumerate()
 Use this to get index and value while looping:
-
-python
-Copy
-Edit
+ 
 names = ["Alice", "Bob", "Charlie"]
 
 for index, name in enumerate(names):
@@ -178,10 +137,7 @@ Inner loop: works within each item of the outer loop
 Total number of iterations = outer × inner
 
 Example:
-
-python
-Copy
-Edit
+ 
 for i in range(3):      # Outer loop: 0 to 2
     for j in range(2):  # Inner loop: 0 to 1
         print(i, j)
