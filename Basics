@@ -29,9 +29,6 @@ No compilation like C++ or Java needed — it’s interpreted directly.
 
 Example:
 
-python
-Copy
-Edit
 x = 5
 print(x + 3)
 This is read, parsed, and executed step-by-step.
@@ -67,32 +64,21 @@ Python figures it out at runtime.
 
 You assign using =
 
-python
-Copy
-Edit
 x = 10          # int
 name = "Alice"  # str
 pi = 3.14       # float
 is_ready = True # bool
 You can reassign any type later:
 
-python
-Copy
-Edit
 x = "Now a string"
 
 1. list (Mutable Ordered Collection)
 Ordered, changeable (mutable), allows duplicates.
 
-python
-Copy
-Edit
 fruits = ["apple", "banana", "cherry"]
 numbers = [1, 2, 3, 4]
 ✅ Operations:
-python
-Copy
-Edit
+
 fruits[0]           # "apple"
 fruits[1:3]         # ["banana", "cherry"]
 fruits.append("kiwi")
@@ -107,9 +93,6 @@ Like a list, but unchangeable after creation.
 
 Used for fixed collections of items.
 
-python
-Copy
-Edit
 coordinates = (10, 20)
 person = ("Alice", 25)
 ✅ Why use it?
@@ -117,18 +100,12 @@ Tuples are faster than lists.
 
 Safer when you want to ensure data doesn’t change.
 
-python
-Copy
-Edit
 t = (1, 2, 3)
 t[0]     # Access works
 t[0] = 5 # ❌ Error! Tuples are immutable
 3. set (Unordered Unique Collection)
 Unordered, no duplicates, no indexing.
 
-python
-Copy
-Edit
 colors = {"red", "blue", "green"}
 colors.add("yellow")
 colors.remove("blue")
@@ -137,9 +114,6 @@ Remove duplicates: set([1, 1, 2, 3]) → {1, 2, 3}
 
 Set operations: union, intersection, difference
 
-python
-Copy
-Edit
 a = {1, 2, 3}
 b = {2, 3, 4}
 
@@ -149,26 +123,19 @@ a - b   # difference → {1}
 4. dict (Dictionary – Key-Value Pairs)
 Unordered, mutable collection of key-value pairs.
 
-python
-Copy
-Edit
 person = {
     "name": "Alice",
     "age": 25,
     "is_admin": True
 }
 ✅ Access / Update:
-python
-Copy
-Edit
+
 person["name"]         # "Alice"
 person["age"] = 26     # Update value
 person["email"] = "a@example.com"  # Add new key
 del person["is_admin"] # Delete key
 ✅ Dictionary Methods:
-python
-Copy
-Edit
+
 person.keys()
 person.values()
 person.items()
@@ -187,21 +154,6 @@ tuple	✅	❌	✅	(1, 2, 3)
 set	❌	✅	❌	{1, 2, 3}
 dict	❌	✅	❌ (keys)	{"a": 1, "b": 2}
 
-Let me know when you're ready to practice this with code (I can give you exercises too), or if you want to move to operators and expressions next.
-
-
-
-
-
-
-
-You said:
-but i think their are more data types like byte and complex and one more thing the complex type are also called collection and their is one for name for them and for basic type it is also called something
-
-
-ChatGPT said:
-You're absolutely right — there are more built-in data types in Python, and the types are also categorized in a more formal way in the language. Let’s clarify all standard types, including the ones you mentioned (complex, bytes), and also explain the names for the groups you mentioned:
-
 🧠 Python Data Type Categories
 Python’s built-in data types are often categorized into these main groups:
 
@@ -215,9 +167,7 @@ float – decimal numbers
 
 complex – complex numbers like 3 + 4j (used in math/engineering)
 
-python
-Copy
-Edit
+
 x = 3 + 4j
 print(x.real)  # 3.0
 print(x.imag)  # 4.0
@@ -230,9 +180,6 @@ tuple – immutable, ordered
 
 range – sequence of numbers (like a generator)
 
-python
-Copy
-Edit
 list1 = [1, 2, 3]
 tuple1 = (1, 2, 3)
 range1 = range(1, 5)  # 1 to 4
@@ -243,9 +190,6 @@ set – unordered, mutable, no duplicates
 
 frozenset – like set, but immutable
 
-python
-Copy
-Edit
 s = {1, 2, 3}
 fs = frozenset([1, 2, 3])
 ✅ 5. Mapping Type
@@ -260,11 +204,8 @@ bytes – immutable bytes
 bytearray – mutable bytes
 
 memoryview – memory view of binary data
-
-python
-Copy
-Edit
-b = bytes([65, 66, 67])       # b'ABC'
+ 
+ b = bytes([65, 66, 67])       # b'ABC'
 ba = bytearray([65, 66, 67])  # mutable
 mv = memoryview(b)
 These are important in file handling, image/video processing, networking, etc.
