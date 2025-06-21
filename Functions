@@ -13,37 +13,27 @@ Maintainability: Easier to fix/update
 
 🔹 Defining a Function
 🔸 Syntax:
-python
-Copy
-Edit
+ 
 def function_name(parameters):
     # code block
     return value
 ✅ Example:
-python
-Copy
-Edit
+ 
 def greet(name):
     return f"Hello, {name}!"
 
 print(greet("Alice"))
 Output:
-
-Copy
-Edit
+ 
 Hello, Alice!
 🔸 Function Without Parameters
-python
-Copy
-Edit
+ 
 def welcome():
     print("Welcome to Python!")
 
 welcome()
 🔸 Function With Multiple Parameters
-python
-Copy
-Edit
+ 
 def add(a, b):
     return a + b
 
@@ -63,42 +53,32 @@ Default arguments
 Variable-length arguments (*args, **kwargs)
 
 ✅ Positional Arguments
-python
-Copy
-Edit
+ 
 def full_name(first, last):
     return f"{first} {last}"
 
 print(full_name("John", "Doe"))
 ✅ Default Arguments
-python
-Copy
-Edit
+ 
 def greet(name="User"):
     return f"Hello, {name}!"
 
 print(greet())           # Uses default
 print(greet("Alice"))    # Overrides default
 ✅ Keyword Arguments
-python
-Copy
-Edit
+ 
 def student(name, age):
     print(f"{name} is {age} years old")
 
 student(age=20, name="Alice")
 ✅ *args (Variable-Length Positional Arguments)
-python
-Copy
-Edit
+ 
 def sum_all(*args):
     return sum(args)
 
 print(sum_all(1, 2, 3, 4))  # Output: 10
 ✅ **kwargs (Variable-Length Keyword Arguments)
-python
-Copy
-Edit
+ 
 def display_info(**kwargs):
     for key, value in kwargs.items():
         print(f"{key}: {value}")
@@ -108,10 +88,7 @@ display_info(name="John", age=25)
 print() → outputs to screen
 
 return → sends result back to caller and exits the function
-
-python
-Copy
-Edit
+ 
 def add(a, b):
     return a + b
 
@@ -121,9 +98,7 @@ print(result)
 🔸 Local Scope
 Variable declared inside a function — only accessible within it.
 
-python
-Copy
-Edit
+ 
 def show():
     msg = "Hello"
     print(msg)
@@ -132,10 +107,7 @@ show()
 # print(msg)  # ❌ Error: msg not defined outside
 🔸 Global Scope
 Variable declared outside any function — accessible everywhere.
-
-python
-Copy
-Edit
+ 
 x = 10
 
 def show():
@@ -144,10 +116,7 @@ def show():
 show()  # ✅ Works
 🔸 global Keyword
 To modify a global variable inside a function:
-
-python
-Copy
-Edit
+ 
 x = 5
 
 def change():
@@ -158,10 +127,7 @@ change()
 print(x)  # Output: 10
 🔄 Recursion
 A function calling itself.
-
-python
-Copy
-Edit
+ 
 def factorial(n):
     if n == 0:
         return 1
@@ -170,10 +136,7 @@ def factorial(n):
 print(factorial(5))  # Output: 120
 ✅ Anonymous Function (lambda)
 Used for short, simple functions.
-
-python
-Copy
-Edit
+ 
 add = lambda x, y: x + y
 print(add(3, 4))  # Output: 7
 Useful with map(), filter(), sorted().
