@@ -1,9 +1,6 @@
 1. 🔁 Inheritance
 Reusing code by creating new classes from existing ones.
-
-python
-Copy
-Edit
+ 
 class BankAccount:
     def __init__(self, holder, balance=0):
         self.account_holder = holder
@@ -17,10 +14,7 @@ class CheckingAccount(BankAccount):
 
 2. 🧲 Encapsulation
 Hiding internal details and protecting data using __private attributes and @property.
-
-python
-Copy
-Edit
+ 
 class BankAccount:
     def __init__(self, holder, balance=0):
         self.account_holder = holder
@@ -40,10 +34,7 @@ class BankAccount:
 self: Refers to current object (instance). Used to access instance variables and methods.
 
 __init__: The constructor method — runs once when the object is created.
-
-python
-Copy
-Edit
+ 
 class Person:
     def __init__(self, name, age):
         self.name = name      # belongs to the object
@@ -57,10 +48,7 @@ p1 = Person("Riya", 22)
 @classmethod affects the class itself, not just an instance.
 
 cls refers to the class, like self refers to the object.
-
-python
-Copy
-Edit
+ 
 class User:
     users = []
 
@@ -74,10 +62,7 @@ class User:
 
 5. 🔁 Polymorphism
 Same method name, different behavior in different classes.
-
-python
-Copy
-Edit
+ 
 class BankAccount:
     def withdraw(self, amount):
         print(f"Withdrawing Rs. {amount}")
@@ -85,9 +70,7 @@ class BankAccount:
 class CheckingAccount(BankAccount):
     def withdraw(self, amount):
         print(f"Checking account withdrawal: {amount} with overdraft allowed")
-python
-Copy
-Edit
+ 
 def process_withdrawal(account):
     account.withdraw(500)  # Calls appropriate version!
 ✅ Use Case: Clean code that doesn’t care about exact object type.
@@ -102,10 +85,7 @@ Overloading in Python is simulated using:
 default values
 
 @singledispatch
-
-python
-Copy
-Edit
+ 
 from functools import singledispatchmethod
 
 class Greet:
@@ -118,10 +98,7 @@ class Greet:
         print(f"Hello {arg}")
 7. 🔍 Operator Overloading (Dunder Methods)
 Customize how objects behave with +, str(), ==, etc.
-
-python
-Copy
-Edit
+ 
 class Wallet:
     def __init__(self, amount):
         self.amount = amount
@@ -135,10 +112,7 @@ class Wallet:
 
 8. 🧱 Abstraction (Real-Life Use)
 Hiding implementation details and exposing only what’s necessary via interfaces (abstract classes).
-
-python
-Copy
-Edit
+ 
 from abc import ABC, abstractmethod
 
 class PaymentGateway(ABC):
@@ -146,19 +120,14 @@ class PaymentGateway(ABC):
     def pay(self, amount):
         pass
 Each child must implement pay():
-
-python
-Copy
-Edit
+ 
 class StripeGateway(PaymentGateway):
     def pay(self, amount):
         print(f"Paid Rs.{amount} via Stripe")
 ✅ Use Case: Support multiple backends (Stripe, PayPal, etc.) with a unified interface.
 
 9. 📦 Real Project Example: Notification System (Abstraction + Polymorphism)
-python
-Copy
-Edit
+ 
 from abc import ABC, abstractmethod
 
 class Notifier(ABC):
