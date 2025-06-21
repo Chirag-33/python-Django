@@ -9,35 +9,22 @@ Provides fast membership tests (e.g., x in set is O(1) on average).
 
 ✅ Basic Operations in Python
 🔹 Creating a Set
-python
-Copy
-Edit
 my_set = {1, 2, 3, 4}
 empty_set = set()  # Not {} – that's a dictionary!
 🔹 Add Elements
-python
-Copy
-Edit
+
 my_set.add(5)
 print(my_set)  # {1, 2, 3, 4, 5}
 🔹 Remove Elements
-python
-Copy
-Edit
+
 my_set.remove(3)     # Raises error if not found
 my_set.discard(10)   # No error if not found
 🔹 Membership Test
-python
-Copy
-Edit
+
 print(2 in my_set)   # True
 print(10 in my_set)  # False
 🔄 Set Operations
-Let’s use two sets for demonstration:
 
-python
-Copy
-Edit
 A = {1, 2, 3}
 B = {3, 4, 5}
 🔸 Union (A ∪ B) – All elements from both
@@ -46,19 +33,13 @@ Copy
 Edit
 print(A | B)         # {1, 2, 3, 4, 5}
 🔸 Intersection (A ∩ B) – Common elements
-python
-Copy
-Edit
+
 print(A & B)         # {3}
 🔸 Difference (A - B) – Elements in A not in B
-python
-Copy
-Edit
+
 print(A - B)         # {1, 2}
 🔸 Symmetric Difference (A Δ B) – Elements in either but not both
-python
-Copy
-Edit
+
 print(A ^ B)         # {1, 2, 4, 5}
 
 
@@ -105,9 +86,7 @@ in	Membership test (x in set)
 sorted(set)	Returns a sorted list from set
 
 🧪 Example of Multiple Methods Together
-python
-Copy
-Edit
+
 a = {1, 2, 3, 4}
 b = {3, 4, 5, 6}
 
