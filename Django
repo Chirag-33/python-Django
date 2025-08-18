@@ -898,3 +898,103 @@ Handles HTTP request	❌	❌	❌	✅
 Handles HTML	❌	✅	❌	✅
 Handles JSON/XML	❌	❌	✅	✅
 
+---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+🔁 Django Authentication Lifecycle with authenticate() and get_user()
+🧩 Step-by-Step Breakdown
+✅ Step 1: Login view calls authenticate()
+user = authenticate(request, email=email, pin=pin)
+
+
+This triggers your custom backend's authenticate() method:
+
+def authenticate(self, request, email=None, pin=None):
+    ...
+
+
+You look up the user by email.
+
+Check if the PIN matches (check_password()).
+
+✅ If valid, return the CustomUser object.
+
+✅ Step 2: Django calls login()
+login(request, user)
+
+
+Under the hood, this does a few things:
+
+Stores the user's ID in the session (usually request.session['_auth_user_id'])
+
+Stores the backend used (like 'yourapp.backend.EmailPinAuthBackend') in request.session['_auth_user_backend']
+
+👉 At this point, the user is considered authenticated and the session persists across requests.
+
+🔄 Step 3: Subsequent requests: Django uses get_user()
+
+Every time a new HTTP request comes in from the user (like visiting a protected view), Django needs to rebuild the request.user object from the session data.
+
+So Django does:
+
+Pulls the user ID from the session (_auth_user_id)
+
+Pulls the backend path (_auth_user_backend)
+
+Imports your custom backend (if not already loaded)
+
+Calls your backend’s:
+
+def get_user(self, user_id)
+
+
+And that’s the use case of get_user():
+
+def get_user(self, user_id):
+    try:
+        return CustomUser.objects.get(pk=user_id)
+    except CustomUser.DoesNotExist:
+        return None
+
+
+It retrieves the full user object from the database using the stored user_id.
+
+If the user no longer exists (e.g., deleted), it returns None, and Django treats the session as anonymous.
+
+🔄 Summary Flow Diagram
+[User submits login form] 
+       ↓
+authenticate(request, email, pin)
+       ↓
+CustomUser returned (if valid)
+       ↓
+login(request, user)
+       ↓
+Stores user_id and backend path in session
+       ↓
+Future Request:
+  request.user is built using get_user(user_id)
+
+🧠 Analogy
+
+Think of it like this:
+
+authenticate() → "Can I trust this person based on what they told me right now?"
+
+login() → "Alright, you’re in. I’ll remember your ID for next time."
+
+get_user() → "Hey, I have this user's ID from the last time. Let me look up who this is again."
+
+🧪 Example: How get_user() Is Used in Practice
+
+Let’s say your user logs in successfully on Monday and closes their browser.
+
+On Tuesday, they come back, still authenticated via the session cookie.
+
+What happens?
+
+Django reads the cookie and finds the session key.
+
+Loads the session, which contains user_id and backend.
+
+Calls your backend's get_user(user_id) to rebuild request.user.
+
+request.user is now the actual CustomUser again — ready to use in views!
