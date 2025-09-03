@@ -1,0 +1,117 @@
+Great — this is the asgi.py file, and it's super important in making Django capable of handling both HTTP and WebSocket traffic.
+
+Let me walk you through exactly what's happening line by line and explain each component.
+
+🔍 Full Code with Explanation
+import os
+
+
+Loads the built-in Python module to manage environment variables.
+
+from channels.routing import ProtocolTypeRouter, URLRouter
+
+
+These are the Channels routing tools:
+
+ProtocolTypeRouter: Routes requests based on protocol (e.g., HTTP, WebSocket).
+
+URLRouter: Like Django's urls.py, but for WebSocket URL patterns.
+
+from django.core.asgi import get_asgi_application
+
+
+This gets the ASGI-compatible Django app to handle regular HTTP requests.
+
+from channels.auth import AuthMiddlewareStack
+
+
+A middleware that adds Django's authentication (like sessions and user objects) to WebSocket connections.
+
+🔐 Without this, you wouldn’t be able to use scope["user"] inside your WebSocket consumers.
+
+import core.routing
+
+
+You're importing your app-level WebSocket routing from a module (probably core/routing.py).
+
+This should define websocket_urlpatterns — similar to urlpatterns in urls.py.
+
+os.environ.setdefault('DJANGO_SETTINGS_MODULE', 'notify_proj.settings')
+
+
+Sets the default settings module Django should use.
+
+Required before Django can initialize properly (especially when running outside the usual manage.py environment).
+
+🔧 The Core ASGI Application
+application = ProtocolTypeRouter({
+    "http": get_asgi_application(),
+    "websocket": AuthMiddlewareStack(
+        URLRouter(
+            core.routing.websocket_urlpatterns
+        )
+    ),
+})
+
+
+Let’s break it down:
+
+🔹 ProtocolTypeRouter({ ... })
+
+It decides which kind of connection (HTTP, WebSocket, etc.) is coming in and dispatches accordingly.
+
+🔸 1) "http": get_asgi_application()
+
+This handles normal HTTP requests (the same way Django always does).
+
+It uses your views, templates, etc., just like in a regular Django app.
+
+🔸 2) "websocket": AuthMiddlewareStack(...)
+
+This handles WebSocket connections.
+
+AuthMiddlewareStack enables you to access request.user in your WebSocket consumers (just like regular views).
+
+Inside the stack:
+
+URLRouter(core.routing.websocket_urlpatterns)
+
+
+Think of this like Django’s urlpatterns.
+
+It defines what WebSocket consumer to connect to based on the URL of the WebSocket request.
+
+The list websocket_urlpatterns (from core.routing) contains URL patterns linked to consumer classes (which handle each WebSocket connection).
+
+🧠 Visual Summary
+Incoming Connection →
+┌──────────────────────────────────────────────────────┐
+│ ProtocolTypeRouter                                   │
+│  ├── "http"      → Django Views (via WSGI)           │
+│  └── "websocket" → URLRouter → Consumer Class        │
+│                         ↑                            │
+│              AuthMiddlewareStack (for request.user)  │
+└──────────────────────────────────────────────────────┘
+
+✅ What You Need in core/routing.py
+
+If not already done, your core/routing.py should look like:
+
+from django.urls import path
+from . import consumers
+
+websocket_urlpatterns = [
+    path('ws/some_path/', consumers.YourConsumer.as_asgi()),
+]
+
+
+Where YourConsumer is a class that handles WebSocket events like connect(), receive(), and disconnect().
+
+✅ TL;DR
+Part	Purpose
+ProtocolTypeRouter	Routes requests by protocol (HTTP vs WebSocket)
+get_asgi_application()	Loads Django's HTTP handling
+AuthMiddlewareStack	Adds user session/auth to WebSocket requests
+URLRouter	Routes WebSocket paths to consumers
+websocket_urlpatterns	Your app-specific WebSocket URL routes
+  
