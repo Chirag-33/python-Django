@@ -998,3 +998,177 @@ Loads the session, which contains user_id and backend.
 Calls your backend's get_user(user_id) to rebuild request.user.
 
 request.user is now the actual CustomUser again — ready to use in views!
+
+
+First, what is SerializerMethodField()?
+
+In Django REST Framework (DRF), **SerializerMethodField** is a special type of field that allows you to include custom computed data in your serialized output.
+
+It is read-only.
+
+The value of this field is calculated by a method you define in the serializer.
+
+You cannot write to this field when submitting data through the serializer (it's output-only).
+
+✅ Syntax:
+from rest_framework import serializers
+
+my_field = serializers.SerializerMethodField()
+
+
+Then, DRF will look for a method called:
+
+get_<field_name>()
+
+
+So if your field is called full_name, DRF looks for a method called:
+
+def get_full_name(self, obj):
+    ...
+
+
+This method will be used to compute the value of full_name from the obj (which is an instance of the model being serialized).
+
+💡 Applying to Your Code:
+
+Here's your serializer:
+
+from rest_framework import serializers
+from .models import CustomUser
+
+class CustomUserNameSerializer(serializers.ModelSerializer):
+    full_name = serializers.SerializerMethodField()
+
+    class Meta:
+        model = CustomUser
+        fields = ['id', 'full_name']
+
+    def get_full_name(self, obj):
+        return f"{obj.firstName} {obj.lastName}".strip()
+
+🧠 What it does:
+
+You are serializing a CustomUser model.
+
+You want the API to return only the id and a custom field called full_name.
+
+full_name is not a field in the model, so you use SerializerMethodField() to compute it.
+
+The method get_full_name() returns the full name by combining firstName and lastName.
+
+Example:
+
+If you have a user:
+
+CustomUser(id=1, firstName="Alice", lastName="Smith")
+
+
+The serialized output will look like:
+
+{
+    "id": 1,
+    "full_name": "Alice Smith"
+}
+
+📌 Summary of SerializerMethodField():
+Feature	Explanation
+Purpose	To add custom/computed data to the serializer output
+Read/Write	Read-only
+Requires method	Yes, named get_<field_name>(self, obj)
+Use case	Combine fields, format output, call related model data etc.
+Example use	full name, age from DOB, formatted timestamps, etc.
+
+Let me know if you’d like to see more examples or go deeper into DRF serialization in general!
+
+You said:
+what all methods are their in serializer 
+ChatGPT said:
+
+Great question! In Django REST Framework (DRF), serializers (especially ModelSerializer and Serializer) offer a set of powerful methods that you can override or use to control serialization, deserialization, validation, and saving of data.
+
+Let's go over the most important and commonly used methods in serializers.
+
+🔧 Common Methods in DRF Serializers
+Method	Purpose
+__init__(self, *args, **kwargs)	Initializes the serializer instance. Useful for customizing behavior dynamically (e.g., based on the request).
+to_representation(self, instance)	Converts model instance → Python dict. Used during serialization (output).
+to_internal_value(self, data)	Converts input data → native Python datatypes. Used during deserialization (input).
+validate(self, attrs)	Object-level validation (access to all fields).
+validate_<field_name>(self, value)	Field-level validation (specific to one field).
+create(self, validated_data)	Defines how to create a new instance from validated data.
+update(self, instance, validated_data)	Defines how to update an existing instance.
+save(self, **kwargs)	Saves the object (calls create or update based on context).
+is_valid(self, raise_exception=False)	Runs validations and prepares data.
+data	Property that returns serialized data (after .is_valid() or when serializing a model).
+errors	Property that returns validation errors after .is_valid() is called.
+📌 Most Commonly Overridden Methods
+1. validate_<field_name>()
+
+Used to apply custom validation to a specific field.
+
+def validate_email(self, value):
+    if "spam" in value:
+        raise serializers.ValidationError("Invalid email.")
+    return value
+
+2. validate(self, attrs)
+
+Used to validate the entire set of input data (object-level validation).
+
+def validate(self, attrs):
+    if attrs['start'] > attrs['end']:
+        raise serializers.ValidationError("Start must be before end.")
+    return attrs
+
+3. create(self, validated_data)
+
+Defines how to create a new model instance.
+
+def create(self, validated_data):
+    return CustomUser.objects.create(**validated_data)
+
+4. update(self, instance, validated_data)
+
+Defines how to update an existing model instance.
+
+def update(self, instance, validated_data):
+    instance.first_name = validated_data.get('first_name', instance.first_name)
+    instance.save()
+    return instance
+
+5. to_representation(self, instance)
+
+Customize how model instances are turned into JSON.
+
+def to_representation(self, instance):
+    rep = super().to_representation(instance)
+    rep['full_name'] = f"{instance.first_name} {instance.last_name}"
+    return rep
+
+🧠 Bonus: Extra Useful Features
+
+SerializerMethodField() → For custom read-only fields.
+
+read_only_fields, extra_kwargs in Meta → For controlling field behavior.
+
+context → Use self.context to access things like the current request.
+
+🧪 Example Overview
+class CustomUserSerializer(serializers.ModelSerializer):
+    full_name = serializers.SerializerMethodField()
+
+    class Meta:
+        model = CustomUser
+        fields = ['id', 'email', 'first_name', 'last_name', 'full_name']
+        read_only_fields = ['id']
+
+    def get_full_name(self, obj):
+        return f"{obj.first_name} {obj.last_name}"
+
+    def validate_email(self, value):
+        if not value.endswith("@example.com"):
+            raise serializers.ValidationError("Email must be from example.com")
+        return value
+
+    def create(self, validated_data):
+        return CustomUser.objects.create_user(**validated_data)
