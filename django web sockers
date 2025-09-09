@@ -114,4 +114,133 @@ get_asgi_application()	Loads Django's HTTP handling
 AuthMiddlewareStack	Adds user session/auth to WebSocket requests
 URLRouter	Routes WebSocket paths to consumers
 websocket_urlpatterns	Your app-specific WebSocket URL routes
-  
+
+#consumers.py
+# core/consumers.py
+
+from channels.generic.websocket import AsyncWebsocketConsumer
+import json
+
+class NotificationConsumer(AsyncWebsocketConsumer):
+    async def connect(self):
+        await self.accept()
+        print("Client connected to WebSocket!")
+
+        # Optionally, add to group
+        await self.channel_layer.group_add("task_notifications", self.channel_name)
+
+    async def disconnect(self, close_code):
+        print("Client disconnected from WebSocket!")
+        await self.channel_layer.group_discard("task_notifications", self.channel_name)
+
+    async def receive(self, text_data):
+        print(f"Received from client: {text_data}")
+
+    async def send_task_notification(self, event):
+        print("Sending task notification to client via WebSocket")
+        await self.send(text_data=json.dumps({
+            'message': event['message']
+        }))
+
+Explanation
+📄 File: core/consumers.py
+from channels.generic.websocket import AsyncWebsocketConsumer
+import json
+
+✅ Explanation:
+
+AsyncWebsocketConsumer is a built-in class from Django Channels that simplifies handling WebSocket connections asynchronously.
+
+json is used to encode/decode messages (WebSocket messages are usually strings, so we use JSON to structure them).
+
+🔧 The NotificationConsumer Class
+📌 1. connect()
+async def connect(self):
+    await self.accept()
+    print("Client connected to WebSocket!")
+
+    # Optionally, add to group
+    await self.channel_layer.group_add("task_notifications", self.channel_name)
+
+
+✅ Explanation:
+
+Called when a WebSocket client connects.
+
+await self.accept() — Accepts the WebSocket connection. If you don’t call this, the connection is rejected.
+
+self.channel_layer.group_add(...) — Adds this connection to a group called "task_notifications".
+
+📢 Groups are used to broadcast messages to multiple connected clients at once. Very useful for notifications!
+
+📌 2. disconnect()
+async def disconnect(self, close_code):
+    print("Client disconnected from WebSocket!")
+    await self.channel_layer.group_discard("task_notifications", self.channel_name)
+
+
+✅ Explanation:
+
+Called when the WebSocket is closed.
+
+group_discard removes the connection from the "task_notifications" group to avoid memory leaks and unnecessary message sends.
+
+📌 3. receive()
+async def receive(self, text_data):
+    print(f"Received from client: {text_data}")
+
+
+✅ Explanation:
+
+Triggered when the client sends a message over the WebSocket.
+
+text_data is the raw text sent by the client (usually JSON).
+
+Right now you're just printing it, but you could parse it and respond or trigger actions.
+
+💡 You could use json.loads(text_data) here if you want to process structured data.
+
+📌 4. send_task_notification()
+async def send_task_notification(self, event):
+    print("Sending task notification to client via WebSocket")
+    await self.send(text_data=json.dumps({
+        'message': event['message']
+    }))
+
+
+✅ Explanation:
+
+This method will be called when you want to push data from the server to the client via the group.
+
+event['message'] is the payload sent through the channel layer.
+
+await self.send(...) sends data to the WebSocket client.
+
+🧠 The name send_task_notification must match the key 'type' in the message you send through the channel layer.
+
+🧪 Example of Sending a Message to the Group
+
+Somewhere else in your code (e.g., in a Django view or task), you can send a message to all connected clients:
+
+from channels.layers import get_channel_layer
+from asgiref.sync import async_to_sync
+
+channel_layer = get_channel_layer()
+
+async_to_sync(channel_layer.group_send)(
+    "task_notifications",
+    {
+        "type": "send_task_notification",
+        "message": "A new task has been created!",
+    }
+)
+
+
+✅ This calls send_task_notification() on every consumer in the group!
+
+🧠 Summary
+Method	Purpose
+connect()	Accepts the WebSocket and adds the client to a notification group
+disconnect()	Removes the client from the group on disconnect
+receive()	Handles messages sent by the client
+send_task_notification()	Handles messages sent to the group, pushing them to the client
