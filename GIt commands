@@ -1,0 +1,103 @@
+📌 What You Already Know
+Command	What It Does
+git clone <url>	Copies an existing repository to your local machine
+git init	Initializes a new Git repository locally (starts tracking a folder with Git)
+git add .	Stages all changes (files) for the next commit
+git commit -m 'msg'	Records a snapshot of staged changes with a message
+git status	Shows the current status (staged, unstaged, untracked files)
+git push	Sends your local commits to the remote repository
+git pull	Fetches and merges changes from the remote repository
+
+Now, let's move to branches, merging, conflicts, rollback, and more advanced topics.
+
+🌿 Branches – What and Why?
+What is a branch?
+
+A branch in Git is like a parallel version of your project. It's used to develop features, fix bugs, or try experiments without affecting the main code (usually called main or master).
+
+Common Commands
+Command	Description
+git branch	List all branches
+git branch <name>	Create a new branch
+git checkout <name>	Switch to a branch
+git switch <name>	(Modern alternative) switch to a branch
+git switch -c <name>	Create and switch to a new branch
+git merge <branch>	Merge <branch> into your current branch
+✅ Example Workflow
+git checkout -b feature1   # create and switch to branch 'feature1'
+# make changes...
+git add .
+git commit -m "Added feature1"
+git checkout main          # go back to main branch
+git merge feature1         # merge feature1 into main
+
+⚔️ Merge Conflicts
+What is a merge conflict?
+
+It happens when two branches change the same line in a file, and Git can’t decide which change to keep.
+
+How to resolve it:
+
+Git will mark the file with conflict markers (<<<<<<, ======, >>>>>>)
+
+Open the file and manually fix the conflict
+
+Mark as resolved:
+
+git add <file>
+git commit
+
+🔙 Undoing / Rolling Back
+Command	Use When...
+git restore <file>	You want to undo changes to a file (before committing)
+git reset HEAD <file>	You want to unstage a file (after git add but before commit)
+git reset --soft HEAD~1	Undo the last commit, keep changes staged
+git reset --hard HEAD~1	Remove the last commit AND changes (⚠️ destructive)
+git revert <commit-hash>	Create a new commit that undoes the changes of a previous commit
+🧱 Stashing – Saving Work for Later
+
+Sometimes you want to switch branches but you have changes not ready to commit.
+
+git stash              # Save changes temporarily
+git switch another-branch
+# do something else
+git switch original-branch
+git stash pop          # Get back the stashed changes
+
+🚀 Push to Another Repo
+
+Say you want to push your code to a different GitHub repo:
+
+git remote set-url origin https://github.com/username/new-repo.git
+git push -u origin main
+
+
+Or add a second remote:
+
+git remote add new-origin https://github.com/username/another-repo.git
+git push -u new-origin main
+
+🛠️ Working With Remotes
+Command	Description
+git remote -v	Show connected remote repositories
+git remote add origin <url>	Add a remote repository
+git remote set-url origin <url>	Change the remote URL
+✅ Next Steps to Practice
+
+Try branching:
+
+Create a feature branch
+
+Make changes and commit
+
+Merge it into main
+
+Practice conflicts:
+
+Change the same line in two branches
+
+Merge and resolve
+
+Use stash when switching branches with uncommitted changes
+
+Rollback using git reset, git restore, and git revert
