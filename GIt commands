@@ -101,3 +101,156 @@ Merge and resolve
 Use stash when switching branches with uncommitted changes
 
 Rollback using git reset, git restore, and git revert
+
+1. 🌱 Switching Branches the Modern Way
+
+You already use:
+
+git checkout branchname
+
+
+But Git added a clearer command:
+
+git switch branchname
+
+
+and to create + switch in one step:
+
+git switch -c new-branch-name
+
+
+It’s just more readable than checkout.
+
+2. 💾 Saving Work Temporarily (git stash)
+
+When you have uncommitted changes but need to switch branches:
+
+git stash
+
+
+→ saves your changes and cleans your working directory.
+
+Then you can come back later with:
+
+git stash pop
+
+
+→ restores your saved work and removes it from stash.
+If you want to see what’s saved:
+
+git stash list
+
+
+Super useful when you’re multitasking between features.
+
+3. 🔄 Getting Latest Changes the Right Way
+
+You already use:
+
+git pull origin main
+
+
+But pull = fetch + merge automatically.
+Sometimes you want more control, so instead:
+
+git fetch origin
+
+
+→ downloads changes, but doesn’t merge.
+Then you can inspect them safely using:
+
+git status
+git diff main origin/main
+
+
+That diff command shows you what changed between your local main and the remote one.
+
+4. 🧩 Comparing Branches or Commits
+
+You mentioned this!
+To see the difference between two branches:
+
+git diff branchA..branchB
+
+
+This shows what would change if branchB were merged into branchA.
+
+To check if branches point to the same commit:
+
+git log --oneline --graph --decorate --all
+
+
+You’ll see a visual tree of branches and commits — super helpful to visualize who’s ahead/behind.
+
+You can also do:
+
+git status
+
+
+while on a branch to see if it’s ahead or behind its upstream branch.
+
+5. 🧹 Cleaning Up Branches
+
+After merging, you can safely delete local branches:
+
+git branch -d branchname
+
+
+If Git warns it’s not fully merged but you’re sure:
+
+git branch -D branchname
+
+
+To remove remote branches (e.g., after PR merged):
+
+git push origin --delete branchname
+
+6. 🪄 Undoing Simple Mistakes
+
+If you committed something wrong but haven’t pushed yet:
+
+git commit --amend
+
+
+→ lets you change your last commit message or add more files.
+
+If you accidentally staged files:
+
+git reset
+
+
+→ unstages but keeps your changes.
+
+If you want to completely undo your local changes:
+
+git restore .
+
+
+→ resets all files to last commit.
+
+7. 🧠 Checking History and Tracking
+
+To see a clean summary of commits:
+
+git log --oneline --graph --decorate
+
+
+If you want to see who changed a specific line in a file:
+
+git blame filename
+
+
+Very useful when debugging.
+
+💡 Summary of New Commands (Easy Tier)
+Action	Command
+Create + switch branch	git switch -c feature
+Save changes temporarily	git stash / git stash pop
+Compare branches	git diff branchA..branchB
+Visualize branches	git log --oneline --graph --decorate --all
+Delete branches	git branch -d / git push origin --delete
+Undo staged files	git reset
+Undo local edits	git restore .
+Change last commit	git commit --amend
+
+If you’re comfortable with this level, the next natural step would be to learn about rebasing vs merging — not advanced magic, but a cleaner way to keep history tidy.
