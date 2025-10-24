@@ -254,3 +254,21 @@ Undo local edits	git restore .
 Change last commit	git commit --amend
 
 If you’re comfortable with this level, the next natural step would be to learn about rebasing vs merging — not advanced magic, but a cleaner way to keep history tidy.
+
+You said:
+so lets say i created a login form and i want to switch so i stash it then what does it take all the work till the last commit and save it somewhere safe and when i come i wont see my login form changes untill i pop them or so ?
+You said:
+ok onto the next one which is fetch origin i am always confuse what it does . like all i know is it downloads the change but dont reflect or something 
+You said:
+ok now for cleanup you said we can use -d or -D but its for local branches  . What about branches that are on remote  because this command can only be used one pushlgit push origin --delete branchname
+lets say i have 10 remote branch and i want to delete them then how can i do that  
+You said:
+are all this linux command git branch -r | grep -v 'origin/main' | sed 's/origin\///' | xargs -n 1 git push origin --delete  because i know git was made in linux 
+You said:
+now i want to know about this  git commit --amend , git reset and git restore. 
+You said:
+but all this thing work when i do git commit -m "."
+and this all wont work once i do git push right ?
+You said:
+now finally i want to know about git rebase 
+
