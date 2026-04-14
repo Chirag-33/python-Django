@@ -1,0 +1,278 @@
+# 🧠 Python Concurrency: Threading vs Multiprocessing vs Async
+
+A simple, practical guide to understanding Python concurrency models with examples.
+
+---
+
+# 📌 Table of Contents
+
+- Threading
+- Multithreading
+- Multiprocessing
+- Async / Await
+- When to use what
+
+---
+
+# 1️⃣ 🧵 Threading
+
+## What is a Thread?
+
+A **thread** is a lightweight unit of execution inside a process.
+
+- A **process** is a running Python program
+- Every process starts with a **Main Thread**
+- You can create additional threads using `threading`
+
+---
+
+## Key Concepts
+
+### Process
+- Independent program
+- Own memory space
+
+### Thread
+- Runs inside a process
+- Shares memory with other threads
+
+### Worker
+- Function executed inside a thread
+
+---
+
+## Memory Sharing
+
+Threads share:
+- Global variables
+- Objects (heap memory)
+
+Each thread has:
+- Its own execution stack
+- Local variables
+
+---
+
+## Example
+
+```python
+import threading
+
+x = 0  # shared memory
+
+def worker():
+    global x
+    x += 1
+
+t1 = threading.Thread(target=worker)
+t2 = threading.Thread(target=worker)
+
+t1.start()
+t2.start()
+
+t1.join()
+t2.join()
+
+print(x)
+
+2️⃣ 🧵 Multithreading
+What is Multithreading?
+
+Running multiple threads inside a single process.
+
+How it works
+Threads run "concurrently"
+OS switches between threads
+Memory is shared between threads
+Why it does NOT achieve true parallelism
+
+Because of the:
+
+🧠 Global Interpreter Lock (GIL)
+
+Only one thread executes Python bytecode at a time.
+
+So threads:
+
+Take turns executing
+Do NOT run CPU tasks in parallel
+When to use multithreading
+
+✔ Best for I/O-bound tasks:
+
+API calls
+Database queries
+File operations
+Network requests
+
+import threading
+import time
+
+def task():
+    time.sleep(2)
+    print("Done")
+
+threads = []
+
+for _ in range(5):
+    t = threading.Thread(target=task)
+    t.start()
+    threads.append(t)
+
+for t in threads:
+    t.join()
+
+
+Multiprocessing
+What is a Process?
+
+A process is a completely independent program instance.
+
+Has its own memory
+Has its own Python interpreter
+No shared variables by default
+Why multiprocessing achieves true parallelism
+
+Each process:
+
+Has its own memory space
+Runs independently
+Uses different CPU cores
+
+from multiprocessing import Process
+
+def worker():
+    print("Running in process")
+
+p1 = Process(target=worker)
+p2 = Process(target=worker)
+
+p1.start()
+p2.start()
+
+p1.join()
+p2.join()
+
+
+Inter-Process Communication (IPC)
+
+Since processes do NOT share memory, we use:
+from multiprocessing import Process, Queue
+
+def worker(q):
+    q.put("Hello from process")
+
+q = Queue()
+
+p = Process(target=worker, args=(q,))
+p.start()
+
+print(q.get())
+
+p.join()
+
+from multiprocessing import Process, Pipe
+
+def worker(conn):
+    conn.send("Hello")
+    conn.close()
+
+parent, child = Pipe()
+
+p = Process(target=worker, args=(child,))
+p.start()
+
+print(parent.recv())
+
+p.join()
+
+from multiprocessing import Process, Manager
+
+def worker(d):
+    d["key"] = "value"
+
+with Manager() as manager:
+    d = manager.dict()
+
+    p = Process(target=worker, args=(d,))
+    p.start()
+    p.join()
+
+    print(d)
+
+| Feature     | Threading   | Multiprocessing |
+| ----------- | ----------- | --------------- |
+| Memory      | Shared      | Separate        |
+| Speed       | Lightweight | Heavy           |
+| Parallelism | ❌ No (GIL)  | ✅ Yes           |
+| Use Case    | I/O tasks   | CPU tasks       |
+
+
+Async / Await
+What is Async?
+
+Async uses a single thread with an Event Loop to handle many tasks efficiently.
+
+How it works
+Tasks pause at await
+Event loop switches to other tasks
+No blocking happens
+
+import asyncio
+
+async def task(name):
+    print(f"{name} started")
+    await asyncio.sleep(2)
+    print(f"{name} finished")
+
+async def main():
+    await asyncio.gather(
+        task("A"),
+        task("B"),
+        task("C")
+    )
+
+asyncio.run(main())
+
+Event Loop
+
+The Event Loop manages all async tasks and switches between them when they are waiting.
+
+🚀 Why Async is used in FastAPI
+
+Modern web apps are mostly I/O bound:
+
+DB queries
+API calls
+File I/O
+
+Async allows handling thousands of requests using a single thread efficiently.
+
+❌ Why NOT Threading in Web APIs
+Higher memory usage per thread
+Context switching overhead
+Limited scalability
+Still constrained by GIL for CPU work
+❌ Why NOT Multiprocessing in Web APIs
+Each process = full Python instance
+High memory usage
+Expensive to create
+Not needed for I/O-heavy workloads
+🧠 When to use what?
+✔ Async
+FastAPI / web APIs
+High concurrency
+DB + API calls
+✔ Threading
+Blocking libraries (no async support)
+Simple background tasks
+I/O-heavy legacy code
+✔ Multiprocessing
+CPU-heavy tasks
+Image processing
+ML inference
+Video processing
+🎯 Final Mental Model
+Threading → Many workers sharing memory (I/O tasks)
+Multiprocessing → Many independent processes (CPU tasks)
+Async → One smart worker switching tasks efficiently
