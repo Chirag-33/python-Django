@@ -1,0 +1,235 @@
+Programming Language Concepts (Complete Notes)
+1. Compiled vs Interpreted Languages
+✔️ Compiled Languages
+
+Example: C
+
+How it works:
+Source Code (.c)
+→ Compiler
+→ Machine Code (binary)
+→ CPU executes directly
+Key points:
+Whole program is compiled before running
+Errors are caught before execution
+Faster execution
+Produces executable file
+Example:
+int main() {
+    return 0;
+}
+
+If error exists → program will NOT run at all.
+
+✔️ Interpreted Languages
+
+Example: Python
+
+How it works:
+Code → Interpreter/VM → Execution step-by-step
+Key points:
+No direct machine code output
+Runs through an interpreter/VM
+Errors appear during execution
+⚠️ Important truth:
+
+Modern Python is NOT purely interpreted.
+
+2. How Python actually runs code
+
+Python execution pipeline:
+
+.py file (source code)
+→ Lexing (tokenization)
+→ Parsing (AST creation)
+→ Compilation
+→ Bytecode (.pyc file cached)
+→ Python Virtual Machine (PVM)
+→ CPU executes instructions
+Step-by-step breakdown
+1. Lexing (Tokenization)
+
+Code is split into tokens:
+
+x = 10
+
+Becomes:
+
+x
+=
+10
+2. Parsing → AST
+
+Tokens become a tree structure:
+
+Assignment
+ ├── Variable: x
+ └── Value: 10
+3. Bytecode generation
+
+Python compiles AST into bytecode:
+
+Stored in .pyc
+Stored inside __pycache__
+4. Python Virtual Machine (PVM)
+Executes bytecode line-by-line
+CPU never sees Python directly
+✔️ Final flow:
+.py → AST → bytecode → PVM → CPU
+3. Static vs Dynamic Typing
+✔️ Static Typing
+
+Example: C, Java
+
+Definition:
+
+Types are checked BEFORE runtime.
+
+Example:
+int x = 10;
+x = "hello"; // ERROR
+✔️ Dynamic Typing
+
+Example: Python
+
+Definition:
+
+Types are checked DURING runtime.
+
+Example:
+x = 10
+x = "hello"  # allowed
+✔️ Key difference:
+Static	Dynamic
+Compile-time type check	Runtime type check
+4. Strong vs Weak Typing
+✔️ Strong Typing
+Does NOT automatically convert types
+
+Example (Python):
+
+"5" + 5
+# TypeError
+✔️ Weak Typing
+
+Example: JavaScript
+
+"5" + 5  // "55"
+Automatically converts types (coercion)
+✔️ Key idea:
+Strong	Weak
+Strict rules	Automatic conversion
+5. Import system in Python
+What happens during import:
+import module
+→ search module
+→ compile if needed
+→ execute module top-to-bottom
+→ cache in sys.modules
+Important behavior:
+Import executes the file once
+Then it is cached
+
+Example:
+
+print("hello")
+
+x = 10
+
+Importing prints:
+
+hello
+Caching system:
+Stored in sys.modules
+Re-import does NOT rerun code
+6. Function arguments in Python
+
+Python uses:
+
+“Call by object reference” (call by sharing)
+
+Example:
+def modify(lst):
+    lst.append(10)
+
+x = [1, 2]
+modify(x)
+print(x)
+
+Output:
+
+[1, 2, 10]
+Key idea:
+Objects are passed (not copies)
+Functions receive references
+7. How classes & objects work
+Class creation:
+class Person:
+    def __init__(self, name):
+        self.name = name
+Object creation flow:
+Class definition → Class object created
+When creating instance:
+p = Person("Amit")
+Internally:
+__new__ → creates object
+__init__ → initializes object
+Equivalent:
+Person.__init__(p, "Amit")
+Key idea:
+__new__ → allocates memory
+__init__ → sets values
+8. Types of Errors in Python
+1. Syntax Error
+Code is invalid
+if True
+    pass
+2. Runtime Error (Exception)
+
+Examples:
+
+ZeroDivisionError
+NameError
+TypeError
+IndexError
+KeyError
+AttributeError
+3. Logical Error
+Program runs but output is wrong
+def add(a, b):
+    return a - b
+4. Import Error
+import fake_module
+5. Indentation Error
+def test():
+print("hi")
+🧠 FINAL MASTER SUMMARY
+Execution model:
+Python:
+Source → AST → Bytecode → PVM → CPU
+Language classifications:
+Compiled vs Interpreted → execution method
+Static vs Dynamic → type checking time
+Strong vs Weak → type strictness
+Python characteristics:
+Interpreted (via PVM)
+Dynamic typed
+Strong typed
+Uses bytecode caching (.pyc)
+Executes modules on import
+🚀 One-line super summary
+
+Python is a dynamically typed, strongly typed, interpreted (bytecode-VM based) language that compiles code to bytecode before execution and runs it on the Python Virtual Machine.
+
+
+More advance topic 
+Compiled languages
+
+In languages like C:
+
+The entire program is translated ahead of time into machine code
+If there’s an error, compilation usually fails before running anything
+Output: a standalone executable
+
+👉 Key idea:
+Translation happens before execution
