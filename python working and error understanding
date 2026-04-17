@@ -233,3 +233,15 @@ Output: a standalone executable
 
 👉 Key idea:
 Translation happens before execution
+
+
+Interpreted languages
+
+In languages like JavaScript (conceptually):
+
+Code is executed by another program (interpreter)
+It may process code incrementally (not strictly “one line at a time”)
+No separate executable is created
+
+👉 Key idea:
+Execution happens via an interpreter at runtime
