@@ -1,0 +1,62 @@
+# 1. Lists vs. Tuples: Memory & Speed
+import sys
+
+# A list is MUTABLE. Python has to "over-allocate" memory 
+# in case you want to .append() more items later.
+my_list = [1, 2, 3]
+
+# A tuple is IMMUTABLE. Once created, it never changes.
+# Python can store it in a single, compact block of memory.
+my_tuple = (1, 2, 3)
+
+print(f"List size: {sys.getsizeof(my_list)} bytes")
+print(f"Tuple size: {sys.getsizeof(my_tuple)} bytes")
+# Tuples are always smaller and faster to iterate over!
+
+--------------------------------------------------------------------
+# 2. Dictionary Hashing: The Magic of O(1)
+# Why is searching a Dict faster than a List?
+
+# In a LIST, if you want to find "Apple", Python has 
+# to check every item one by one (O(N) time).
+
+# In a DICT, Python takes your key "Apple", runs it 
+# through a HASH FUNCTION to get a number (like 482).
+# It then jumps directly to index 482 in memory.
+# This happens instantly, regardless of how big the dict is!
+
+# This is why Dict keys MUST be Immutable (hashable).
+# You can't use a List as a Dict key because its hash could change.
+
+# 3. The collections.deque (Double-Ended Queue)
+from collections import deque
+
+# Problem with Lists:
+# my_list.pop(0) is VERY SLOW (O(N)). 
+# Python has to shift EVERY other item in the list over by 1.
+
+# Solution: Deque
+# A deque is a "doubly linked list." It has pointers to both ends.
+d = deque([1, 2, 3])
+d.appendleft(0) # INSTANT (O(1))
+d.popleft()     # INSTANT (O(1))
+
+# Use Deque whenever you are making a "Task Queue" or "Undo" history.
+Collections)
+1. defaultdict (The "Safety" Dict)
+Normally, my_dict["new_key"] += 1 fails if the key doesn't exist.
+
+python
+from collections import defaultdict
+# Tell it to use 'int' (which defaults to 0) for missing keys
+counts = defaultdict(int)
+counts["apples"] += 1 # Works! It creates 0, then adds 1.
+2. namedtuple (The "Lightweight" Class)
+If you have data that doesn't need complex methods, a class is "heavy."
+
+python
+from collections import namedtuple
+# Create a "Point" type with 'x' and 'y' fields
+Point = namedtuple('Point', ['x', 'y'])
+p = Point(10, 20)
+print(p.x) # Access by name, but it's as fast as a tuple!
